@@ -134,16 +134,31 @@ class IeeeTitleAnalyzer {
         $thesisLoc = '';
         if ($pubType === 'thesis' && preg_match(IeeeTitlePatterns::THESIS_DEGREE_REGEX, $containerText, $tdm)) {
             $degree = $tdm[1];
-            $afterDegree = preg_replace('/^.*?' . preg_quote($degree, '/') . '[,.]?\s*/iu', '', $containerText);
-            $afterDegree = preg_replace('/,\s*(?:19\d{2}|20\d{2})\b.*/', '', $afterDegree);
-            $afterDegree = trim($afterDegree, " \t\n\r,.");
-            if (strpos($afterDegree, ',') !== false) {
-                $parts = array_map('trim', explode(',', $afterDegree));
-                $institution = array_shift($parts);
-                $thesisLoc = implode(', ', $parts);
-            } else {
-                $institution = $afterDegree;
+            $afterDegree = preg_replace('/^.*?' . preg_quote($degree, '/') . '[\s\-\–—\]\)\}\>,.]*/iu', '', $containerText);
+            $afterDegree = preg_replace('/(?:\s*,|\s*\-|\s*[\(\[])?\s*(?:19\d{2}|20\d{2})\b.*/u', '', $afterDegree);
+            $afterDegree = trim($afterDegree, " \t\n\r,.;:[](){}<>-–—");
+
+            if ($afterDegree !== '' && !preg_match('/^\d+$/', $afterDegree)) {
+                if (strpos($afterDegree, ',') !== false) {
+                    $parts = array_map(function($p) { return trim($p, " \t\n\r,.;:[](){}<>-–—"); }, explode(',', $afterDegree));
+                    $parts = array_values(array_filter($parts));
+                    if (!empty($parts) && preg_match('/^(?:no\s+publicada|unpublished)\b/iu', $parts[0])) {
+                        array_shift($parts);
+                    }
+                    $institution = array_shift($parts) ?? '';
+                    $thesisLoc = implode(', ', $parts);
+                } else {
+                    if (!preg_match('/^(?:no\s+publicada|unpublished)\b/iu', $afterDegree)) {
+                        $institution = $afterDegree;
+                    }
+                }
             }
+
+            $institution = trim($institution, " \t\n\r,.;:[](){}<>-–—");
+            if (strlen($institution) <= 1) {
+                $institution = '';
+            }
+            $thesisLoc = trim($thesisLoc, " \t\n\r,.;:[](){}<>-–—");
         }
 
         // Webpage access date
@@ -177,11 +192,11 @@ class IeeeTitleAnalyzer {
             'book' => $source,
             'conf-name' => $source,
             'conf-loc' => $confLoc,
-            'publishername' => $publisher ?: ($institution ?: $source),
-            'publisher-name' => $publisher ?: ($institution ?: $source),
+            'publishername' => $pubType === 'thesis' ? $institution : ($publisher ?: ($institution ?: $source)),
+            'publisher-name' => $pubType === 'thesis' ? $institution : ($publisher ?: ($institution ?: $source)),
             'institution' => $institution,
             'degree' => $degree,
-            'comment' => !empty($degree) ? '[' . $degree . ']' : $source,
+            'comment' => !empty($degree) ? '[' . $degree . ']' : ($pubType === 'thesis' ? '' : $source),
             'volumen' => $volume,
             'volume' => $volume,
             'nedicio' => $issue,
@@ -286,19 +301,36 @@ class IeeeTitleAnalyzer {
 
         // Handle Thesis references
         if ($pubType === 'thesis' && preg_match(IeeeTitlePatterns::THESIS_DEGREE_REGEX, $restText, $tm, PREG_OFFSET_CAPTURE)) {
-            $rawTitle = trim(substr($restText, 0, $tm[0][1]), " \t\n\r,.");
+            $rawTitle = trim(substr($restText, 0, $tm[0][1]), " \t\n\r,.;:[](){}<>-–—");
             $degree = $tm[1][0];
-            $afterDegree = trim(substr($restText, $tm[0][1] + strlen($tm[0][0])), " \t\n\r,.");
-            $cleanAfter = preg_replace('/,\s*(?:19\d{2}|20\d{2})\b.*/', '', $afterDegree);
-            $cleanAfter = trim($cleanAfter, " \t\n\r,.");
+            $afterDegree = substr($restText, $tm[0][1] + strlen($tm[0][0]));
+            $afterDegree = preg_replace('/^[\s\-\–—\]\)\}\>,.]*/iu', '', $afterDegree);
+            $cleanAfter = preg_replace('/(?:\s*,|\s*\-|\s*[\(\[])?\s*(?:19\d{2}|20\d{2})\b.*/u', '', $afterDegree);
+            $cleanAfter = trim($cleanAfter, " \t\n\r,.;:[](){}<>-–—");
 
-            $institution = $cleanAfter;
+            $institution = '';
             $loc = '';
-            if (strpos($cleanAfter, ',') !== false) {
-                $parts = array_map('trim', explode(',', $cleanAfter));
-                $institution = array_shift($parts);
-                $loc = implode(', ', $parts);
+            if ($cleanAfter !== '' && !preg_match('/^\d+$/', $cleanAfter)) {
+                if (strpos($cleanAfter, ',') !== false) {
+                    $parts = array_map(function($p) { return trim($p, " \t\n\r,.;:[](){}<>-–—"); }, explode(',', $cleanAfter));
+                    $parts = array_values(array_filter($parts));
+                    if (!empty($parts) && preg_match('/^(?:no\s+publicada|unpublished)\b/iu', $parts[0])) {
+                        array_shift($parts);
+                    }
+                    $institution = array_shift($parts) ?? '';
+                    $loc = implode(', ', $parts);
+                } else {
+                    if (!preg_match('/^(?:no\s+publicada|unpublished)\b/iu', $cleanAfter)) {
+                        $institution = $cleanAfter;
+                    }
+                }
             }
+
+            $institution = trim($institution, " \t\n\r,.;:[](){}<>-–—");
+            if (strlen($institution) <= 1) {
+                $institution = '';
+            }
+            $loc = trim($loc, " \t\n\r,.;:[](){}<>-–—");
 
             return [
                 'title' => $rawTitle,

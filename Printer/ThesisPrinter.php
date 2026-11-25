@@ -17,21 +17,28 @@ class ThesisPrinter extends TitlePrinter implements EnrichmentInstitutionInterfa
     public function getDegree(){
         $degree = $this->get('degree');
         if (!empty($degree)) {
-            return trim($degree, '[] ');
+            return trim($degree, " \t\n\r,.;:[](){}<>-–—");
         }
         $comment = $this->get('comment');
         if (!empty($comment) && preg_match('/(?:dissertation|thesis|tesis|grado|m[aá]ster)/i', $comment)) {
-            return trim($comment, '[] ');
+            return trim($comment, " \t\n\r,.;:[](){}<>-–—");
         }
         return '';
     }
 
     public function getInstitution(){
-        return $this->get('institution') ?: ($this->get('publisher-name') ?: ($this->get('publishername') ?: ''));
+        $inst = $this->get('institution') ?: ($this->get('publisher-name') ?: ($this->get('publishername') ?: ''));
+        $inst = trim($inst, " \t\n\r,.;:[](){}<>-–—");
+        if (preg_match('/(?:dissertation|thesis|tesis|grado|m[aá]ster|no\s+publicada)/i', $inst) || strlen($inst) <= 1) {
+            return '';
+        }
+        return $inst;
     }
 
     public function getPublisherLoc(){
-        return $this->get('publisher-loc') ?: ($this->get('publisherloc') ?: '');
+        $loc = $this->get('publisher-loc') ?: ($this->get('publisherloc') ?: '');
+        $loc = trim($loc, " \t\n\r,.;:[](){}<>-–—");
+        return strlen($loc) > 1 ? $loc : '';
     }
 
     public function getComment(){

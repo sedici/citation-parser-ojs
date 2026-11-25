@@ -133,6 +133,15 @@ assertCondition($parsedThesis['title'] === 'A Study of the Effectiveness of a Co
 assertCondition($parsedThesis['comment'] === '[Tesis doctoral]', 'Thesis: Degree comment [Tesis doctoral] extracted');
 assertCondition($parsedThesis['publisher-name'] === 'Univ. Nairobi', 'Thesis: Institution Univ. Nairobi extracted');
 
+// Thesis 2: bracketed degree and no explicit institution (TEyET dataset)
+$refThesis2 = '[10] M. L. Violini, C. V. Sanz, P. M. Pesado, “Objetos de Aprendizaje. Un framework para su creación, basado en la metodología CROA” [Tesis doctoral], 2025. Versión entregada: https://drive.google.com/file/d/1D1_KkO3ydmzmamwLaAdq-Z2SJygs9so0/view?usp=sharing';
+$refObjThesis2 = new Reference($refThesis2, 'ieee');
+$parsedThesis2 = $refObjThesis2->getTitle();
+
+assertCondition($refObjThesis2->getType() === 'thesis', 'Thesis 2: Type detected as thesis');
+assertCondition($parsedThesis2['degree'] === 'Tesis doctoral', 'Thesis 2: Degree cleanly extracted without brackets');
+assertCondition(empty($parsedThesis2['institution']), 'Thesis 2: Institution is cleanly empty (no brackets)');
+
 // -------------------------------------------------------------
 // 6. Webpages & Online Resources
 // -------------------------------------------------------------
@@ -206,7 +215,7 @@ assertCondition(strpos($xml, '<page-range>113-115</page-range>') !== false, 'JAT
 $dom2 = new DOMDocument('1.0', 'UTF-8');
 $back2 = $dom2->createElement('back');
 $dom2->appendChild($back2);
-$manager2 = new ReferencesManager($dom2, $back2, [$refConf, $refChapter, $refThesis, $refWeb1, $refWeb2], 'ieee');
+$manager2 = new ReferencesManager($dom2, $back2, [$refConf, $refChapter, $refThesis, $refThesis2, $refWeb1, $refWeb2], 'ieee');
 $xml2 = $dom2->saveXML();
 
 assertCondition(strpos($xml2, '<fpage>234</fpage>') !== false, 'JATS XML: Confproc has fpage');
@@ -215,6 +224,7 @@ assertCondition(strpos($xml2, '<publisher-loc>Campina Grande</publisher-loc>') !
 assertCondition(strpos($xml2, '<page-range>827-841</page-range>') !== false, 'JATS XML: Chapter has page-range');
 assertCondition(strpos($xml2, '<degree>Tesis doctoral</degree>') !== false, 'JATS XML: Thesis has degree tag');
 assertCondition(strpos($xml2, '<institution>Univ. Nairobi</institution>') !== false, 'JATS XML: Thesis has institution tag');
+assertCondition(strpos($xml2, '<institution>]</institution>') === false, 'JATS XML: No bracketed institution tag generated');
 assertCondition(strpos($xml2, 'publication-type="webpage"') !== false, 'JATS XML: Webpage publication-type exists');
 assertCondition(strpos($xml2, '<source>ACME Blog</source>') !== false, 'JATS XML: Webpage has source ACME Blog');
 assertCondition(strpos($xml2, '<article-title>Agile self-organizing teams</article-title>') !== false, 'JATS XML: Webpage has article-title');
