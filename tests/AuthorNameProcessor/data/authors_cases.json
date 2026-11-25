@@ -45,7 +45,9 @@
     "label": "Match with diacritics (García vs Garcia)",
     "referenceAuthor": { "apellido": "García", "nombres": "J." },
     "displayName": "Jose Garcia",
-    "expectMatch": false
+    "expectMatch": true,
+    "expectSurname": "García",
+    "expectGiven": "Jose"
   }
   ,
   {
@@ -129,5 +131,45 @@
     "expectMatch": true,
     "expectSurname": "Smith-Jones",
     "expectGiven": "Alice Bob Jorgensen"
+  },
+  {
+    "label": "IEEE DOI: Meza-Martínez (guion vs espacio)",
+    "referenceAuthor": { "apellido": "Meza-Martínez", "nombres": "J. I." },
+    "displayName": "Jorge Iván Meza Martínez",
+    "expectMatch": true,
+    "expectSurname": "Meza-Martínez",
+    "expectGiven": "Jorge Iván"
+  },
+  {
+    "label": "IEEE DOI: Márquez-Narvaez (acento dispar y guion)",
+    "referenceAuthor": { "apellido": "Márquez-Narvaez", "nombres": "C." },
+    "displayName": "Carolina Márquez Narváez",
+    "expectMatch": true,
+    "expectSurname": "Márquez-Narvaez",
+    "expectGiven": "Carolina"
+  },
+  {
+    "label": "IEEE DOI: Prado-Brand con M. d. P. (partícula en iniciales y guion)",
+    "referenceAuthor": { "apellido": "Prado-Brand", "nombres": "M. d. P." },
+    "displayName": "María del Pilar Prado Brand",
+    "expectMatch": true,
+    "expectSurname": "Prado-Brand",
+    "expectGiven": "María del Pilar"
+  },
+  {
+    "label": "IEEE DOI: Cano-Restrepo vs Wbeimar Cano (doble apellido a simple)",
+    "referenceAuthor": { "apellido": "Cano-Restrepo", "nombres": "W." },
+    "displayName": "Wbeimar Cano",
+    "expectMatch": true,
+    "expectSurname": "Cano-Restrepo",
+    "expectGiven": "Wbeimar"
+  },
+  {
+    "label": "IEEE DOI: Jiménez-García (guion vs espacio)",
+    "referenceAuthor": { "apellido": "Jiménez-García", "nombres": "F. N." },
+    "displayName": "Francy Nelly Jiménez García",
+    "expectMatch": true,
+    "expectSurname": "Jiménez-García",
+    "expectGiven": "Francy Nelly"
   }
 ]

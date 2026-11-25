@@ -2,11 +2,11 @@
 <back>
   <ref-list>
     <ref id="parser_0">
-      <mixed-citation> --- ERRORS FOUND IN THESE SECTIONS: "The DOI 10.1037/00223514.74.6.1464 does not exist in OpenAlex database.Title. "</mixed-citation>
+      <mixed-citation>Greenwald, A. G., McGhee, D. E., &amp; Schwartz, J. L. (1998). Measuring individual differences in implicit cognition: The implicit association test. Journal of Personality and Social Psychology, 74(6), 1464. https://doi.org/10.1037/00223514.74.6.1464 --- ERRORS FOUND IN THESE SECTIONS: "The DOI 10.1037/00223514.74.6.1464 does not exist in OpenAlex database.Title. "</mixed-citation>
     </ref>
     <ref id="parser_1">
-      <mixed-citation/>
-      <element-citation publication-type="book">
+      <mixed-citation>Huang, P.-S., Zhang, H., Jiang, R., Stanforth, R., Welbl, J., Rae, J., Maini, V., Yogatama, D., &amp; Kohli, P. (2020). Reducing sentiment bias in language models via counterfactual evaluation. In T. Cohn, Y. He, &amp; Y. Liu (Eds.), Findings of the Association for Computational Linguistics: EMNLP 2020 (pp. 65–83). Association for Computational Linguistics. https://doi.org/10.18653/v1/2020.findings-emnlp.7</mixed-citation>
+      <element-citation publication-type="confproc">
         <person-group person-group-type="author">
           <name>
             <surname>Huang</surname>
@@ -46,7 +46,7 @@
           </name>
         </person-group>
         <year>2020</year>
-        <source>Reducing sentiment bias in language models via counterfactual evaluation.</source>
+        <source>Findings of the Association for Computational Linguistics: EMNLP (Findings of EMNLP)</source>
         <publisher-name>In T.</publisher-name>
         <ext-link ext-link-type="uri" xlink:href="https://doi.org/10.18653/v1/2020.findings-emnlp.7">https://doi.org/10.18653/v1/2020.findings-emnlp.7</ext-link>
         <uri>https://doi.org/10.18653/v1/2020.findings-emnlp.7</uri>
@@ -54,11 +54,13 @@
         <month>1</month>
         <day>1</day>
         <article-title>Reducing Sentiment Bias in Language Models via Counterfactual Evaluation</article-title>
+        <fpage>65</fpage>
+        <lpage>83</lpage>
       </element-citation>
     </ref>
     <ref id="parser_2">
-      <mixed-citation/>
-      <element-citation publication-type="journal">
+      <mixed-citation>Mikolov, T., Sutskever, I., Chen, K., Corrado, G. S., &amp; Dean, J. (2013). Distributed representations of words and phrases and their compositionality. Advances in Neural Information Processing Systems, 26. https://doi.org/10.48550/arXiv.1310.4546</mixed-citation>
+      <element-citation publication-type="confproc">
         <person-group person-group-type="author">
           <name>
             <surname>Mikolov</surname>
@@ -82,22 +84,21 @@
           </name>
         </person-group>
         <year>2013</year>
-        <source>arXiv (Cornell University)</source>
+        <source>neural information processing systems</source>
         <article-title>Distributed Representations of Words and Phrases and their Compositionality</article-title>
-        <volume/>
         <issue>26</issue>
-        <fpage/>
-        <lpage/>
-        <ext-link ext-link-type="uri" xlink:href="http://arxiv.org/abs/1310.4546">http://arxiv.org/abs/1310.4546</ext-link>
+        <ext-link ext-link-type="uri" xlink:href="https://proceedings.neurips.cc/paper_files/paper/2013/hash/9aa42b31882ec039965f3c4923ce901b-Abstract.html">https://proceedings.neurips.cc/paper_files/paper/2013/hash/9aa42b31882ec039965f3c4923ce901b-Abstract.html</ext-link>
         <uri>https://doi.org/10.48550/arXiv.1310.4546</uri>
         <pub-id pub-id-type="doi">10.48550/arxiv.1310.4546</pub-id>
-        <month>10</month>
-        <day>16</day>
+        <month>12</month>
+        <day>5</day>
+        <fpage>3111</fpage>
+        <lpage>3119</lpage>
       </element-citation>
     </ref>
     <ref id="parser_3">
-      <mixed-citation/>
-      <element-citation publication-type="journal">
+      <mixed-citation>Sheng, E., Chang, K.-W., Natarajan, P., &amp; Peng, N. (2019). The woman worked as a babysitter: On biases in language generation. In K. Inui, J. Jiang, V. Ng, &amp; X. Wan (Eds.), Proceedings of the 2019 Conference on Empirical Methods in Natural Language Processing and the 9th International Joint Conference on Natural Language Processing (EMNLP-IJCNLP) (pp. 3407–3412). Association for Computational Linguistics. https://doi.org/10.18653/v1/D19-1339</mixed-citation>
+      <element-citation publication-type="confproc">
         <person-group person-group-type="author">
           <name>
             <surname>Sheng</surname>
@@ -117,22 +118,21 @@
           </name>
         </person-group>
         <year>2019</year>
-        <source>Jiang</source>
+        <source>Conference on Empirical Methods in Natural Language Processing (EMNLP)</source>
         <article-title>The Woman Worked as a Babysitter: On Biases in Language Generation</article-title>
-        <volume/>
         <issue>V</issue>
-        <fpage/>
-        <lpage/>
         <ext-link ext-link-type="uri" xlink:href="https://doi.org/10.18653/v1/d19-1339">https://doi.org/10.18653/v1/d19-1339</ext-link>
         <uri>https://doi.org/10.18653/v1/D19-1339</uri>
         <pub-id pub-id-type="doi">10.18653/v1/d19-1339</pub-id>
         <month>1</month>
         <day>1</day>
+        <fpage>3405</fpage>
+        <lpage>3410</lpage>
       </element-citation>
     </ref>
     <ref id="parser_4">
-      <mixed-citation/>
-      <element-citation publication-type="journal">
+      <mixed-citation>Zhao, J., Zhou, Y., Li, Z., Wang, W., &amp; Chang, K.-W. (2018). Learning gender-neutral word embeddings. In E. Riloff, D. Chiang, J. Hockenmaier, J. Tsujii (Eds.), Proceedings of the 2018 Conference on Empirical Methods in Natural Language Processing (pp. 4847–4853). Association for Computational Linguistics. https://doi.org/10.18653/v1/D18-1521</mixed-citation>
+      <element-citation publication-type="confproc">
         <person-group person-group-type="author">
           <name>
             <surname>Zhao</surname>
@@ -148,7 +148,7 @@
           </name>
           <name>
             <surname>Wang</surname>
-            <given-names>Wei</given-names>
+            <given-names>Wei William</given-names>
           </name>
           <name>
             <surname>Chang</surname>
@@ -156,24 +156,23 @@
           </name>
         </person-group>
         <year>2018</year>
-        <source>In E. Riloff</source>
+        <source>Conference on Empirical Methods in Natural Language Processing (EMNLP)</source>
         <article-title>Learning Gender-Neutral Word Embeddings</article-title>
-        <volume/>
         <issue>D</issue>
-        <fpage/>
-        <lpage/>
         <ext-link ext-link-type="uri" xlink:href="https://doi.org/10.18653/v1/d18-1521">https://doi.org/10.18653/v1/d18-1521</ext-link>
         <uri>https://doi.org/10.18653/v1/D18-1521</uri>
         <pub-id pub-id-type="doi">10.18653/v1/d18-1521</pub-id>
         <month>1</month>
         <day>1</day>
+        <fpage>4847</fpage>
+        <lpage>4853</lpage>
       </element-citation>
     </ref>
     <ref id="parser_5">
-      <mixed-citation> --- ERRORS FOUND IN THESE SECTIONS: "Author '�a, M.' not found in OpenAlex data for DOI https://doi.org/10.1080/15438627.2021.1888099.Author '�urek, P.' not found in OpenAlex data for DOI https://doi.org/10.1080/15438627.2021.1888099.Author 'Tavares, O. M.' not found in OpenAlex data for DOI https://doi.org/10.1080/15438627.2021.1888099."</mixed-citation>
+      <mixed-citation>Coelho-e-Silva, M. J., Konarski, J. M., Krzykała, M., Galas, S., Beata, P., Żurek, P., Faria, J., Tavares, O. M., Oliveira, T. G., Rodrigues, I., Martinho, D. V., Valente-dos-Santos, J., &amp; Malina, R. M. (2022). Growth and maturity status of young male table tennis players. Research in Sports Medicine, 30(1), 61-79. https://doi.org/10.1080/15438627.2021.1888099 --- ERRORS FOUND IN THESE SECTIONS: "Author '�a, M.' not found in OpenAlex data for DOI https://doi.org/10.1080/15438627.2021.1888099.Author '�urek, P.' not found in OpenAlex data for DOI https://doi.org/10.1080/15438627.2021.1888099."</mixed-citation>
     </ref>
     <ref id="parser_6">
-      <mixed-citation/>
+      <mixed-citation>Carling, C., Le Gall, F., &amp; Malina, R. M. (2012). Body size, skeletal maturity, and functional characteristics of elite academy soccer players on entry between 1992 and 2003. Journal of Sports Sciences, 30(15), 1683–1693. https://doi.org/10.1080/02640414.2011.637950</mixed-citation>
       <element-citation publication-type="journal">
         <person-group person-group-type="author">
           <name>
@@ -205,16 +204,16 @@
       </element-citation>
     </ref>
     <ref id="parser_7">
-      <mixed-citation/>
+      <mixed-citation>Kowo-Nyakoko, F., Gregson, C. L., Madanhire, T., Stranix-Chibanda, L., Rukuni, R., Offiah, A. C., Micklesfield, L. K., Cooper, C., Ferrand, R. A., Rehman, A. M., &amp; Ward, K. A. (2023). Evaluation of two methods of bone age assessment in peripubertal children in Zimbabwe. Bone, 170, 116725. https://doi.org/10.1016/j.bone.2023.116725</mixed-citation>
       <element-citation publication-type="journal">
         <person-group person-group-type="author">
           <name>
             <surname>Nyakoko</surname>
-            <given-names>Farirayi Kowo-</given-names>
+            <given-names>Farirayi</given-names>
           </name>
           <name>
             <surname>Gregson</surname>
-            <given-names>Celia L.</given-names>
+            <given-names>Celia Louise</given-names>
           </name>
           <name>
             <surname>Madanhire</surname>
@@ -222,7 +221,7 @@
           </name>
           <name>
             <surname>Chibanda</surname>
-            <given-names>Lynda Stranix‐</given-names>
+            <given-names>Lynda</given-names>
           </name>
           <name>
             <surname>Rukuni</surname>
@@ -234,11 +233,11 @@
           </name>
           <name>
             <surname>Micklesfield</surname>
-            <given-names>Lisa K.</given-names>
+            <given-names>Lisa Kim</given-names>
           </name>
           <name>
             <surname>Cooper</surname>
-            <given-names>Cyrus</given-names>
+            <given-names>Cyrus C.</given-names>
           </name>
           <name>
             <surname>Ferrand</surname>
@@ -246,11 +245,11 @@
           </name>
           <name>
             <surname>Rehman</surname>
-            <given-names>Andrea M.</given-names>
+            <given-names>Andrea Mary</given-names>
           </name>
           <name>
             <surname>Ward</surname>
-            <given-names>Kate A.</given-names>
+            <given-names>Kate Anna</given-names>
           </name>
         </person-group>
         <year>2023</year>
@@ -267,7 +266,7 @@
       </element-citation>
     </ref>
     <ref id="parser_8">
-      <mixed-citation/>
+      <mixed-citation>Malina, R. M., Chamorro, M., Serratosa, L., &amp; Morate, F. (2007). TW3 and FELS skeletal ages in elite youth soccer players. Annals of Human Biology, 34(2), 265-272. https://doi.org/10.1080/03014460701207601</mixed-citation>
       <element-citation publication-type="journal">
         <person-group person-group-type="author">
           <name>
@@ -276,7 +275,7 @@
           </name>
           <name>
             <surname>Chamorro</surname>
-            <given-names>Manuel Sánchez</given-names>
+            <given-names>Manuel</given-names>
           </name>
           <name>
             <surname>Serratosa</surname>
@@ -294,6 +293,7 @@
         <issue>2</issue>
         <fpage>265</fpage>
         <lpage>272</lpage>
+        <page-range>265-272</page-range>
         <ext-link ext-link-type="uri" xlink:href="https://doi.org/10.1080/03014460701207601">https://doi.org/10.1080/03014460701207601</ext-link>
         <uri>https://doi.org/10.1080/03014460701207601</uri>
         <pub-id pub-id-type="doi">10.1080/03014460701207601</pub-id>
@@ -303,10 +303,10 @@
       </element-citation>
     </ref>
     <ref id="parser_9">
-      <mixed-citation> --- ERRORS FOUND IN THESE SECTIONS: "Author 'Figuereido, A. J.' not found in OpenAlex data for DOI https://doi.org/10.1007/s40279-017-0799-7.Author 'Philippaers, R. M.' not found in OpenAlex data for DOI https://doi.org/10.1007/s40279-017-0799-7.Author 'Depres, D.' not found in OpenAlex data for DOI https://doi.org/10.1007/s40279-017-0799-7.Author 'Guglielmo, L. G. A.' not found in OpenAlex data for DOI https://doi.org/10.1007/s40279-017-0799-7.Title. "</mixed-citation>
+      <mixed-citation>Malina, R. M., Coelho-e-Silva, M. J., Figuereido, A. J., Philippaers, R. M., Hirose, N., Peña Reyes, M. E., Gilli, G., Benso, A., Vaeyens, R., Depres, D., Guglielmo, L. G. A., &amp; Buranarugsa, R. (2018). Tanner-Whitehouse skeletal ages in male youth soccer players: TW2 or TW3? Sports Medicine, 48(4), 991-1008. https://doi.org/10.1007/s40279-017-0799-7 --- ERRORS FOUND IN THESE SECTIONS: "Author 'Figuereido, A. J.' not found in OpenAlex data for DOI https://doi.org/10.1007/s40279-017-0799-7.Author 'Philippaers, R. M.' not found in OpenAlex data for DOI https://doi.org/10.1007/s40279-017-0799-7.Author 'Depres, D.' not found in OpenAlex data for DOI https://doi.org/10.1007/s40279-017-0799-7.Author 'Guglielmo, L. G. A.' not found in OpenAlex data for DOI https://doi.org/10.1007/s40279-017-0799-7.Title. "</mixed-citation>
     </ref>
     <ref id="parser_10">
-      <mixed-citation/>
+      <mixed-citation>Ortega, A. I., Haiter-Neto, F., Ambrosano, G. M. B., Bóscolo, F. N., Almeida, S. M., &amp; Casanova, M. S. (2006). Comparison of TW2 and TW3 skeletal age differences in a Brazilian population. Journal of Applied Oral Science, 14(2), 142-146. https://doi.org/10.1590/S1678-77572006000200014</mixed-citation>
       <element-citation publication-type="journal">
         <person-group person-group-type="author">
           <name>
@@ -315,7 +315,7 @@
           </name>
           <name>
             <surname>Neto</surname>
-            <given-names>Francisco Haiter‐</given-names>
+            <given-names>Francisco Haiter</given-names>
           </name>
           <name>
             <surname>Ambrosano</surname>
@@ -341,6 +341,7 @@
         <issue>2</issue>
         <fpage>142</fpage>
         <lpage>146</lpage>
+        <page-range>142-146</page-range>
         <ext-link ext-link-type="uri" xlink:href="https://doi.org/10.1590/s1678-77572006000200014">https://doi.org/10.1590/s1678-77572006000200014</ext-link>
         <uri>https://doi.org/10.1590/S1678-77572006000200014</uri>
         <pub-id pub-id-type="doi">10.1590/s1678-77572006000200014</pub-id>
@@ -350,7 +351,7 @@
       </element-citation>
     </ref>
     <ref id="parser_11">
-      <mixed-citation/>
+      <mixed-citation>Sinkler, M. A., Furdock, R. J., Halloran, S., &amp; Liu, R. W. (2024). The addition of hand-specific skeletal maturity parameters does not improve skeletal maturity estimation accuracy of the modified fels wrist system. Journal of Pediatric Orthopaedics, 44(4), 281-285. https://doi.org/10.1097/BPO.0000000000002621</mixed-citation>
       <element-citation publication-type="journal">
         <person-group person-group-type="author">
           <name>
@@ -363,7 +364,7 @@
           </name>
           <name>
             <surname>Halloran</surname>
-            <given-names>Sean</given-names>
+            <given-names>Sean J.</given-names>
           </name>
           <name>
             <surname>Liu</surname>
@@ -377,6 +378,7 @@
         <issue>4</issue>
         <fpage>281</fpage>
         <lpage>285</lpage>
+        <page-range>281-285</page-range>
         <ext-link ext-link-type="uri" xlink:href="https://doi.org/10.1097/bpo.0000000000002621">https://doi.org/10.1097/bpo.0000000000002621</ext-link>
         <uri>https://doi.org/10.1097/BPO.0000000000002621</uri>
         <pub-id pub-id-type="doi">10.1097/bpo.0000000000002621</pub-id>

@@ -19,7 +19,29 @@ class ConfprocPrinter extends TitlePrinter implements EnrichmentInstitutionInter
     }
 
     public function getConfName(): string{
-        return $this->get('conf-name') ?: ($this->get('publishername') ?: ($this->get('event') ?: ''));
+        $raw = $this->get('conf-name') ?: ($this->get('publishername') ?: ($this->get('event') ?: ''));
+        return $this->cleanConferenceName($raw);
+    }
+
+    /**
+     * Cleans conference name by stripping introductory formulas ("in proceedings of", "Proc.", etc.).
+     */
+    public function cleanConferenceName(string $name): string {
+        $clean = trim($name, " \t\n\r,.");
+
+        // 1. Strip leading "in" / "en" (with optional article: "in the", "en el", "en la", etc.)
+        $clean = preg_replace('/^(?:in|en|nos|nas)(?:\s+(?:the|las?|los?|el))?(?:\s*:|\s+)/iu', '', $clean);
+
+        // 2. Strip conference proceedings prefixes (English, Spanish, Portuguese)
+        $prefixPattern = '/^(?:(?:the|las?|los?|el)\s+)?(?:proceedings|proc\.?|actas|memorias|anales|anais|res[uú]menes|trabajos)(?:\s+(?:of\s+the\b|of\b|de\s+(?:las?|los?)\b|del\b|de\b|do\b|da\b|dos\b|das\b)|\s*[-–—]\s*|\s*,|\s+)/iu';
+
+        $stripped = preg_replace($prefixPattern, '', $clean);
+        $stripped = trim($stripped, " \t\n\r,.");
+        if (!empty($stripped)) {
+            $clean = $stripped;
+        }
+
+        return $clean;
     }
 
     public function getTitle(): string{
@@ -108,7 +130,7 @@ class ConfprocPrinter extends TitlePrinter implements EnrichmentInstitutionInter
 
         //<source> tag creation if proceedings title exists
         $source = $this->getSource();
-        if (!empty($source) && $source !== $confName) {
+        if (!empty($source) && $source !== $confName && $this->cleanConferenceName($source) !== $confName) {
             $elements[] = $this->createElement('source', $source);
         }
 

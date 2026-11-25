@@ -24,6 +24,23 @@
 class AuthorFullNameProcessor {
 
     /**
+     * Normaliza una cadena de texto eliminando diacríticos/acentos y pasando a minúsculas.
+     */
+    public static function normalizeString(string $s): string {
+        if (function_exists('transliterator_transliterate')) {
+            $trans = transliterator_transliterate('Any-Latin; Latin-ASCII; Lower()', $s);
+            if ($trans !== false) {
+                return trim(preg_replace('/\s+/u', ' ', $trans));
+            }
+        }
+        $ascii = @iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $s);
+        if ($ascii === false) {
+            $ascii = $s;
+        }
+        return strtolower(trim(preg_replace('/\s+/u', ' ', $ascii)));
+    }
+
+    /**
      * Try to match a reference author against an OpenAlex display_name and return split parts.
      *
      * @param array $referenceAuthor Must contain keys 'apellido' and optionally 'nombres'
@@ -38,43 +55,85 @@ class AuthorFullNameProcessor {
             return null;
         }
 
-        // 1) Check surname presence (case-insensitive)
-        $pos = stripos($openAlexDisplayName, $expectedSurname);
-        if ($pos === false) {
+        // Tokenizar el nombre completo de OpenAlex
+        $rawTokens = array_values(array_filter(preg_split('/\s+/u', trim($openAlexDisplayName)) ?: [], fn($t) => $t !== ''));
+        if (empty($rawTokens)) {
             return null;
         }
 
-        // Capture the exact surname text as it appears in display_name (preserve case/accents)
-        $matchedSurname = substr($openAlexDisplayName, $pos, strlen($expectedSurname));
+        // Tokens normalizados (sin acentos y en minúsculas)
+        $normTokens = array_map([self::class, 'normalizeString'], $rawTokens);
 
-        // 2) Remove surname from the full name to get candidate given names
-        $remaining = trim(self::removeCaseInsensitive($openAlexDisplayName, $expectedSurname));
-        $remaining = self::normalizeSpaces($remaining);
+        // Componentes del apellido esperado (separando también por guiones)
+        $normSurnameParts = array_values(array_filter(preg_split('/[\s\-–—\p{Pd}]+/u', self::normalizeString($expectedSurname)) ?: [], fn($t) => $t !== ''));
+        if (empty($normSurnameParts)) {
+            return null;
+        }
 
-        // 3) If we have initials/names in the reference, ensure each initial appears in order.
-        //    When there are multiple initials, build given-names from the matched tokens only (skip non-matching tokens).
-        //    When there is a single initial, keep the full remaining given-names (e.g., "A." -> "Ana María").
+        // 1) Buscar coincidencia del apellido en OpenAlex
+        // Intento 1: Coincidencia completa del apellido compuesto
+        $matchedIndices = self::findSurnameIndices($normTokens, $normSurnameParts);
+
+        // Intento 2: Si es un apellido compuesto (ej. Cano-Restrepo) y no está completo en OpenAlex,
+        // intentar con el primer apellido (ej. Cano) o el último apellido
+        if ($matchedIndices === null && count($normSurnameParts) > 1) {
+            $matchedIndices = self::findSurnameIndices($normTokens, [$normSurnameParts[0]]);
+            if ($matchedIndices === null) {
+                $lastPart = end($normSurnameParts);
+                $matchedIndices = self::findSurnameIndices($normTokens, [$lastPart]);
+            }
+        }
+
+        if ($matchedIndices === null) {
+            return null;
+        }
+
+        // 2) Extraer tokens de nombres y tokens de apellidos
+        $remainingTokens = [];
+        $surnameTokens = [];
+        foreach ($rawTokens as $idx => $tok) {
+            if (in_array($idx, $matchedIndices, true)) {
+                $surnameTokens[] = $tok;
+            } else {
+                $remainingTokens[] = $tok;
+            }
+        }
+
+        $remainingStr = trim(implode(' ', $remainingTokens));
+
+        // 3) Si hay iniciales/nombres en la referencia, verificar que coincidan en orden
         $matchedTokens = null;
         if ($expectedGivenNames !== '') {
             $initials = self::extractInitials($expectedGivenNames);
-            $matchedTokens = self::collectMatchedTokens($remaining, $initials);
+            $matchedTokens = self::collectMatchedTokens($remainingStr, $initials);
+
+            // Tolerancia cuando OpenAlex solo registró 1 nombre de pila simple (ej. "Jorge", "Miguel")
+            // y la referencia trae iniciales con segundo nombre no registrado en OpenAlex (ej. "J. L.", "M. Á.", "J. J.")
+            if ($matchedTokens === null && count($initials) > 1 && count($remainingTokens) === 1 && !preg_match('/\p{Pd}/u', $remainingTokens[0])) {
+                $normInitial0 = self::normalizeString($initials[0]);
+                $normTok0 = self::normalizeString($remainingTokens[0]);
+                if (stripos($normTok0, $normInitial0) === 0) {
+                    $matchedTokens = [$remainingTokens[0]];
+                }
+            }
+
             if ($matchedTokens === null) {
                 return null;
             }
         }
 
-        // 4) Build output parts
-        $outSurname = $expectedSurname !== '' ? $expectedSurname : $matchedSurname;
+        // 4) Construir partes de salida
+        $outSurname = $expectedSurname !== '' ? $expectedSurname : implode(' ', $surnameTokens);
         if ($matchedTokens !== null) {
             if (count(self::extractInitials($expectedGivenNames)) <= 1) {
-                // Single initial: keep all remaining tokens
-                $outGiven = $remaining;
+                // Una sola inicial: conservar todos los tokens restantes de nombres
+                $outGiven = $remainingStr;
             } else {
-                // Multiple initials: only matched tokens
+                // Múltiples iniciales: conservar solo los tokens coincidentes
                 $outGiven = implode(' ', $matchedTokens);
             }
         } else {
-            $outGiven = $remaining !== '' ? $remaining : $expectedGivenNames;
+            $outGiven = $remainingStr !== '' ? $remainingStr : $expectedGivenNames;
         }
 
         return [
@@ -84,27 +143,56 @@ class AuthorFullNameProcessor {
     }
 
     /**
-     * Remove first case-insensitive occurrence of $needle in $haystack
+     * Localiza los índices de los tokens en $normTokens que coinciden con los componentes del apellido.
      */
-    private static function removeCaseInsensitive(string $haystack, string $needle): string {
-        $pos = stripos($haystack, $needle);
-        if ($pos === false) { return $haystack; }
-        return trim(substr($haystack, 0, $pos) . substr($haystack, $pos + strlen($needle)));
-    }
+    private static function findSurnameIndices(array $normTokens, array $surnameParts): ?array {
+        $numTokens = count($normTokens);
+        $numParts = count($surnameParts);
 
-    private static function normalizeSpaces(string $s): string {
-        return trim(preg_replace('/\s+/u', ' ', $s));
+        // Búsqueda de coincidencia contigua
+        for ($i = 0; $i <= $numTokens - $numParts; $i++) {
+            $match = true;
+            $indices = [];
+            for ($j = 0; $j < $numParts; $j++) {
+                $tokenClean = preg_replace('/[\-–—\p{Pd}]+/u', ' ', $normTokens[$i + $j]);
+                $tokenSubParts = array_values(array_filter(explode(' ', $tokenClean), fn($p) => $p !== ''));
+
+                if ($normTokens[$i + $j] === $surnameParts[$j] || in_array($surnameParts[$j], $tokenSubParts, true)) {
+                    $indices[] = $i + $j;
+                } else {
+                    $match = false;
+                    break;
+                }
+            }
+            if ($match && count($indices) === $numParts) {
+                return $indices;
+            }
+        }
+
+        // Coincidencia cuando múltiples componentes están unidos por guion en un único token (ej. "Smith-Jones")
+        if ($numParts > 1) {
+            $combined = implode('-', $surnameParts);
+            $combinedSpace = implode(' ', $surnameParts);
+            for ($i = 0; $i < $numTokens; $i++) {
+                $t = $normTokens[$i];
+                if ($t === $combined || preg_replace('/[\-–—\p{Pd}]+/u', ' ', $t) === $combinedSpace) {
+                    return [$i];
+                }
+            }
+        }
+
+        return null;
     }
 
     /**
-     * Extract initials from a given-names string like "J. P." or "Juan Pablo"
-     * -> ["J", "P"]
+     * Extract initials from a given-names string like "J. P.", "M. d. P." or "Juan Pablo"
+     * -> ["J", "P"] o ["M", "d", "P"]
      */
     private static function extractInitials(string $givenNames): array {
         $parts = preg_split('/\s+/u', trim($givenNames));
         $initials = [];
         foreach ($parts as $part) {
-            $p = rtrim($part, '.') ;
+            $p = rtrim($part, '.');
             if ($p === '') { continue; }
             $initials[] = mb_substr($p, 0, 1);
         }
@@ -125,7 +213,7 @@ class AuthorFullNameProcessor {
         $matchedSeq = [];
 
         foreach ($initials as $initial) {
-            $initial = (string)$initial;
+            $normInitial = self::normalizeString((string)$initial);
             $matched = false;
             $count = count($tokens);
 
@@ -133,16 +221,18 @@ class AuthorFullNameProcessor {
                 $t = $tokens[$i] ?? '';
                 if ($t === '') { continue; }
 
+                $normT = self::normalizeString($t);
+
                 // consider hyphenated parts
-                $parts = preg_split('/-+/u', $t) ?: [$t];
+                $parts = preg_split('/[\-–—\p{Pd}]+/u', $normT) ?: [$normT];
                 $parts = array_values(array_filter($parts, fn($p) => $p !== ''));
 
                 $partMatch = false;
                 foreach ($parts as $p) {
-                    if (stripos($p, $initial) === 0) { $partMatch = true; break; }
+                    if (stripos($p, $normInitial) === 0) { $partMatch = true; break; }
                 }
 
-                if ($partMatch || stripos($t, $initial) === 0) {
+                if ($partMatch || stripos($normT, $normInitial) === 0) {
                     // capture matched token and remove to prevent reuse
                     $matchedSeq[] = $t;
                     array_splice($tokens, $i, 1);

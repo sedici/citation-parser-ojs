@@ -220,6 +220,7 @@ $xml2 = $dom2->saveXML();
 
 assertCondition(strpos($xml2, '<fpage>234</fpage>') !== false, 'JATS XML: Confproc has fpage');
 assertCondition(strpos($xml2, '<page-range>234-238</page-range>') !== false, 'JATS XML: Confproc has page-range');
+assertCondition(strpos($xml2, '<conf-name>2019 IEEE Int. Conf. on Advanced Learning Technologies (ICALT)</conf-name>') !== false, 'JATS XML: Confproc conf-name is cleaned of in Proc.');
 assertCondition(strpos($xml2, '<publisher-loc>Campina Grande</publisher-loc>') !== false, 'JATS XML: Chapter has publisher-loc');
 assertCondition(strpos($xml2, '<page-range>827-841</page-range>') !== false, 'JATS XML: Chapter has page-range');
 assertCondition(strpos($xml2, '<degree>Tesis doctoral</degree>') !== false, 'JATS XML: Thesis has degree tag');
@@ -229,6 +230,82 @@ assertCondition(strpos($xml2, 'publication-type="webpage"') !== false, 'JATS XML
 assertCondition(strpos($xml2, '<source>ACME Blog</source>') !== false, 'JATS XML: Webpage has source ACME Blog');
 assertCondition(strpos($xml2, '<article-title>Agile self-organizing teams</article-title>') !== false, 'JATS XML: Webpage has article-title');
 assertCondition(strpos($xml2, '<date-in-citation iso-8601-date="2009-02-01">Feb. 1, 2009</date-in-citation>') !== false, 'JATS XML: Webpage has date-in-citation with ISO date');
+
+// --- 9. IEEE Reference with DOI and OpenAlex Authors ---
+echo "\n--- 9. IEEE Reference with DOI and OpenAlex Authors ---\n";
+$refDoi7 = '[7] J. I. Meza-Martínez, C. Márquez-Narvaez, M. d. P. Prado-Brand, W. Cano-Restrepo, F. N. Jiménez-García, “OAUAM: sistema para la creación y gestión de objetos de aprendizaje en línea”, Campus Virtuales, vol. 14, no. 1, pp. 21-38, 2025. https://doi.org/10.54988/cv.2025.1.1397';
+$parsedDoi7 = new Reference($refDoi7, 'ieee');
+$authorsDoi7 = $parsedDoi7->getAuthor()['authors'] ?? [];
+assertCondition(count($authorsDoi7) === 5, 'Ref 7: 5 authors detected');
+assertCondition(($authorsDoi7[0]['apellido'] ?? '') === 'Meza-Martínez', 'Ref 7: Author 0 surname Meza-Martínez');
+assertCondition(($authorsDoi7[0]['nombres'] ?? '') === 'J. I.', 'Ref 7: Author 0 given names J. I.');
+assertCondition(($authorsDoi7[1]['apellido'] ?? '') === 'Márquez-Narvaez', 'Ref 7: Author 1 surname Márquez-Narvaez');
+assertCondition(($authorsDoi7[2]['apellido'] ?? '') === 'Prado-Brand', 'Ref 7: Author 2 surname Prado-Brand cleanly separated from M. d. P.');
+assertCondition(($authorsDoi7[2]['nombres'] ?? '') === 'M. d. P.', 'Ref 7: Author 2 given names M. d. P.');
+assertCondition(($authorsDoi7[3]['apellido'] ?? '') === 'Cano-Restrepo', 'Ref 7: Author 3 surname Cano-Restrepo');
+assertCondition(($authorsDoi7[4]['apellido'] ?? '') === 'Jiménez-García', 'Ref 7: Author 4 surname Jiménez-García');
+
+// Integration with ReferencesManager and OpenAlex
+$domDoi = new DOMDocument('1.0', 'UTF-8');
+$backDoi = $domDoi->createElement('back');
+$domDoi->appendChild($backDoi);
+$managerDoi = new ReferencesManager($domDoi, $backDoi, [$refDoi7], 'ieee');
+$xmlDoi = $domDoi->saveXML();
+
+assertCondition(strpos($xmlDoi, 'ERRORS FOUND IN THESE SECTIONS') === false, 'Ref 7 XML: No validation errors in mixed-citation');
+assertCondition(strpos($xmlDoi, '<element-citation publication-type="journal">') !== false, 'Ref 7 XML: Has element-citation');
+assertCondition(strpos($xmlDoi, '<surname>Meza-Martínez</surname>') !== false, 'Ref 7 XML: Has surname Meza-Martínez');
+assertCondition(strpos($xmlDoi, '<given-names>Jorge Iván</given-names>') !== false, 'Ref 7 XML: Enriched given-names Jorge Iván');
+assertCondition(strpos($xmlDoi, '<surname>Prado-Brand</surname>') !== false, 'Ref 7 XML: Has surname Prado-Brand');
+assertCondition(strpos($xmlDoi, '<given-names>María del Pilar</given-names>') !== false, 'Ref 7 XML: Enriched given-names María del Pilar');
+assertCondition(strpos($xmlDoi, '<surname>Cano-Restrepo</surname>') !== false, 'Ref 7 XML: Has surname Cano-Restrepo');
+assertCondition(strpos($xmlDoi, '<given-names>Wbeimar</given-names>') !== false, 'Ref 7 XML: Enriched given-names Wbeimar');
+assertCondition(strpos($xmlDoi, '<pub-id pub-id-type="doi">10.54988/cv.2025.1.1397</pub-id>') !== false, 'Ref 7 XML: Standard DOI generated');
+
+// --- 10. IEEE Reference 11 with DOI, Single OpenAlex Names and Unicode Hyphens ---
+echo "\n--- 10. IEEE Reference 11 with DOI and OpenAlex Authors ---\n";
+$refDoi11 = '[11] J. L. Bermeo Conto, M. Á. Zúñiga Prieto, B. Cabrera, J. J. Maldonado Mahauad, “Proposal of an Assistant for the Automation of the Design and Creation Process of Learning Objects” in proceedings of 2018 XLIV Latin American Computer Conference (CLEI), 2018. https://doi.org/10.1109/CLEI.2018.00051';
+$parsedDoi11 = new Reference($refDoi11, 'ieee');
+$authorsDoi11 = $parsedDoi11->getAuthor()['authors'] ?? [];
+assertCondition(count($authorsDoi11) === 4, 'Ref 11: 4 authors detected');
+assertCondition(($authorsDoi11[0]['apellido'] ?? '') === 'Bermeo Conto', 'Ref 11: Author 0 surname Bermeo Conto');
+assertCondition(($authorsDoi11[1]['apellido'] ?? '') === 'Zúñiga Prieto', 'Ref 11: Author 1 surname Zúñiga Prieto');
+assertCondition(($authorsDoi11[2]['apellido'] ?? '') === 'Cabrera', 'Ref 11: Author 2 surname Cabrera');
+assertCondition(($authorsDoi11[3]['apellido'] ?? '') === 'Maldonado Mahauad', 'Ref 11: Author 3 surname Maldonado Mahauad');
+
+// Integration with ReferencesManager and OpenAlex
+$domDoi11 = new DOMDocument('1.0', 'UTF-8');
+$backDoi11 = $domDoi11->createElement('back');
+$domDoi11->appendChild($backDoi11);
+$managerDoi11 = new ReferencesManager($domDoi11, $backDoi11, [$refDoi11], 'ieee');
+$xmlDoi11 = $domDoi11->saveXML();
+
+assertCondition(strpos($xmlDoi11, 'ERRORS FOUND IN THESE SECTIONS') === false, 'Ref 11 XML: No validation errors in mixed-citation');
+assertCondition(strpos($xmlDoi11, '<element-citation publication-type="confproc">') !== false, 'Ref 11 XML: Has element-citation');
+assertCondition(strpos($xmlDoi11, '<surname>Bermeo Conto</surname>') !== false, 'Ref 11 XML: Has surname Bermeo Conto');
+assertCondition(strpos($xmlDoi11, '<given-names>Jorge</given-names>') !== false, 'Ref 11 XML: Enriched given-names Jorge');
+assertCondition(strpos($xmlDoi11, '<surname>Zúñiga Prieto</surname>') !== false, 'Ref 11 XML: Has surname Zúñiga Prieto');
+assertCondition(strpos($xmlDoi11, '<given-names>Miguel</given-names>') !== false, 'Ref 11 XML: Enriched given-names Miguel');
+assertCondition(strpos($xmlDoi11, '<surname>Cabrera</surname>') !== false, 'Ref 11 XML: Has surname Cabrera');
+assertCondition(strpos($xmlDoi11, '<given-names>Boris</given-names>') !== false, 'Ref 11 XML: Enriched given-names Boris');
+assertCondition(strpos($xmlDoi11, '<surname>Maldonado Mahauad</surname>') !== false, 'Ref 11 XML: Has surname Maldonado Mahauad');
+assertCondition(strpos($xmlDoi11, '<pub-id pub-id-type="doi">10.1109/clei.2018.00051</pub-id>') !== false, 'Ref 11 XML: Standard DOI generated');
+
+// --- 11. Conference Name Extraction Cleaning ---
+echo "\n--- 11. Conference Name Extraction Cleaning ---\n";
+$refCacic = '[9] M. L. Violini, C. V. Sanz, “Herramientas de Autor para la creación de Objetos de Aprendizaje. Estado del arte” in proceedings of XXII Congreso Argentino de Ciencias de la Computación (CACIC 2016), 2016. http://sedici.unlp.edu.ar/handle/10915/55813';
+$refObjCacic = new Reference($refCacic, 'ieee');
+$titleCacic = $refObjCacic->getTitle();
+assertCondition($refObjCacic->getType() === 'confproc', 'CACIC 2016: Detected as confproc');
+assertCondition($titleCacic['conf-name'] === 'XXII Congreso Argentino de Ciencias de la Computación (CACIC 2016)', 'CACIC 2016: Conf-name is stripped of in proceedings of');
+
+$domCacic = new DOMDocument('1.0', 'UTF-8');
+$backCacic = $domCacic->createElement('back');
+$domCacic->appendChild($backCacic);
+$managerCacic = new ReferencesManager($domCacic, $backCacic, [$refCacic], 'ieee');
+$xmlCacic = $domCacic->saveXML();
+assertCondition(strpos($xmlCacic, '<conf-name>XXII Congreso Argentino de Ciencias de la Computación (CACIC 2016)</conf-name>') !== false, 'CACIC 2016 XML: Clean conf-name tag generated');
+assertCondition(strpos($xmlCacic, '<source>') === false, 'CACIC 2016 XML: No redundant source tag generated');
 
 echo "\n=========================================\n";
 echo "RESULTADO: $passed superadas, $failed fallidas.\n";

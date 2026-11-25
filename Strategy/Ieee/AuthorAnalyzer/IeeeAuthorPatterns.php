@@ -8,9 +8,9 @@
 class IeeeAuthorPatterns {
 
     /**
-     * Pattern matching initials preceding surname (e.g. "J. K. Author", "C. B. Hodges", "M. J. S. da Silva")
+     * Pattern matching initials preceding surname (e.g. "J. K. Author", "C. B. Hodges", "M. J. S. da Silva", "M. d. P. Prado-Brand")
      */
-    public const INITIALS_SURNAME_REGEX = '/^((?:[A-ZÁÉÍÓÚ]\.[\s\-–]*)+)\s+(.+)$/u';
+    public const INITIALS_SURNAME_REGEX = '/^((?:(?:[A-ZÁÉÍÓÚ]\.|[a-z]{1,4}\.)[\s\-–]*)+)\s+(.+)$/u';
 
     /**
      * Pattern normalizing author list conjunctions (and, y, e, &) to commas
