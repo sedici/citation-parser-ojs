@@ -35,7 +35,19 @@ class JournalPrinter extends TitlePrinter{
     }
 
     public function getArticleNumber(): string{
-        return '';//
+        return $this->get('elocation-id') ?: ($this->get('articlenumber') ?: '');
+    }
+
+    public function getPageRange(): string{
+        if ($this->get('page-range')) {
+            return $this->get('page-range');
+        }
+        $fpage = $this->getFPages();
+        $lpage = $this->getLPages();
+        if (!empty($fpage) && !empty($lpage)) {
+            return ($fpage === $lpage) ? (string)$fpage : $fpage . '-' . $lpage;
+        }
+        return $this->getPages() ?: '';
     }
 
     public function getSource(): string{
@@ -46,28 +58,43 @@ class JournalPrinter extends TitlePrinter{
         $elements = [];
         
         //<source> tag creation
-        $sourceElement = $this->createElement('source',$this->getSource());
-        $elements[] = $sourceElement;
+        if (!empty($this->getSource())) {
+            $elements[] = $this->createElement('source', $this->getSource());
+        }
 
         //<article-title> tag creation
-        $articleTitleElement = $this->createElement('article-title',$this->getTitle());
-        $elements[] = $articleTitleElement;
+        if (!empty($this->getTitle())) {
+            $elements[] = $this->createElement('article-title', $this->getTitle());
+        }
 
-        //<volume> tag creation
-        $volumeElement = $this->createElement('volume',$this->getVolume());
-        $elements[] = $volumeElement;
+        //<volume> tag creation (only if not empty)
+        if (!empty($this->getVolume())) {
+            $elements[] = $this->createElement('volume', $this->getVolume());
+        }
 
-        //<issue> tag creation
-        $editionElement = $this->createElement('issue',$this->getEdition());
-        $elements[] = $editionElement;
+        //<issue> tag creation (only if not empty)
+        if (!empty($this->getEdition())) {
+            $elements[] = $this->createElement('issue', $this->getEdition());
+        }
 
-        //<fpage> tag creation
-        $fpageElement = $this->createElement('fpage',$this->getFPages());
-        $elements[] = $fpageElement;
+        //<fpage> & <lpage> tag creation (only if not empty)
+        if (!empty($this->getFPages())) {
+            $elements[] = $this->createElement('fpage', $this->getFPages());
+        }
+        if (!empty($this->getLPages())) {
+            $elements[] = $this->createElement('lpage', $this->getLPages());
+        }
 
-        //<lpage> tag creation
-        $lpageElement = $this->createElement('lpage',$this->getLPages());
-        $elements[] = $lpageElement;
+        //<page-range> tag creation (Texture standard)
+        if (!empty($this->getPageRange())) {
+            $elements[] = $this->createElement('page-range', $this->getPageRange());
+        }
+
+        //<elocation-id> tag creation
+        $elocationId = $this->getArticleNumber();
+        if (!empty($elocationId)) {
+            $elements[] = $this->createElement('elocation-id', $elocationId);
+        }
 
         return $elements;
     }

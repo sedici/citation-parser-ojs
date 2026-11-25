@@ -25,7 +25,7 @@ class IeeeUrlPatterns {
     /**
      * Pattern matching online bracketed annotations for cleaning
      */
-    public const ONLINE_ANNOTATION_REGEX = '/\[(?:Online Video|Online|En\s*l[ií]nea)\]\.?\s*/iu';
+    public const ONLINE_ANNOTATION_REGEX = '/\[(?:Online Video|Online|En\s*l[ií]nea)\.?\]\.?\s*/iu';
 
     /**
      * Pattern matching trailing URL at the end of the citation string

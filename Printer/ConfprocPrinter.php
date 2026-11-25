@@ -15,53 +15,114 @@ class ConfprocPrinter extends TitlePrinter implements EnrichmentInstitutionInter
     }
 
     public function getPublisherName(): string{
-        return $this->get('publishername');
+        return $this->get('publishername') ?: ($this->get('publisher-name') ?: '');
+    }
+
+    public function getConfName(): string{
+        return $this->get('conf-name') ?: ($this->get('publishername') ?: ($this->get('event') ?: ''));
     }
 
     public function getTitle(): string{
-        return $this->get('title');
+        return $this->get('title') ?: ($this->get('article-title') ?: '');
     }
 
     public function getSource(): string{
-        return $this->get('title');
+        $source = $this->get('source') ?: ($this->get('book') ?: ($this->get('event') ?: ''));
+        // If source is identical to title, don't duplicate
+        if ($source === $this->getTitle()) {
+            return '';
+        }
+        return $source;
     }
 
     public function getPublisherLoc(): string{
-        return $this->get('publisherloc');
+        return $this->get('conf-loc') ?: ($this->get('publisher-loc') ?: ($this->get('publisherloc') ?: ''));
+    }
+
+    public function getFPages(): string{
+        return $this->get('fpage') ?: '';
+    }
+
+    public function getLPages(): string{
+        return $this->get('lpage') ?: '';
+    }
+
+    public function getPageRange(): string{
+        if ($this->get('page-range')) {
+            return $this->get('page-range');
+        }
+        $fpage = $this->getFPages();
+        $lpage = $this->getLPages();
+        if (!empty($fpage) && !empty($lpage)) {
+            return ($fpage === $lpage) ? (string)$fpage : $fpage . '-' . $lpage;
+        }
+        return $this->get('pages') ?: ($this->get('paginas') ?: '');
+    }
+
+    public function getElocationId(): string{
+        return $this->get('elocation-id') ?: '';
     }
 
     public function getEvent(): string{
-        return $this->get('event');
+        return $this->get('event') ?: '';
     }
 
     public function getComment(): string{
-        return $this->get('comment');
+        return $this->get('comment') ?: '';
     }
 
     public function createXMLElements(): array {
         $elements = [];
 
-        //<article-title> tag creation
-        $sourceElement = $this->createElement('article-title',$this->getSource());
-        $elements[] = $sourceElement;
-
-        //<comment> tag creation
-        $commentElement = $this->createElement('comment',$this->getComment());
-        $elements[] = $commentElement;
-
-        //<conf-loc> tag creation
-        $publisherLocElement = $this->createElement('conf-loc',$this->getPublisherLoc());
-        $elements[] = $publisherLocElement;
-
-        //<conf-name> tag creation if exists.
-        $publisherName = $this->getPublisherName();
-        if (!empty($publisherName)) {
-            $publisherNameElement = $this->createElement('conf-name',$publisherName);
-            $elements[] = $publisherNameElement;
-
-            $result = $this->enrichInstitutionData($publisherName);
+        //<conf-name> tag creation if exists
+        $confName = $this->getConfName();
+        if (!empty($confName)) {
+            $elements[] = $this->createElement('conf-name', $confName);
+            $result = $this->enrichInstitutionData($confName);
             if ($result) $elements[] = $result;
         }
+
+        //<conf-loc> tag creation only if exists
+        $confLoc = $this->getPublisherLoc();
+        if (!empty($confLoc)) {
+            $elements[] = $this->createElement('conf-loc', $confLoc);
+        }
+
+        //<fpage> & <lpage>
+        if (!empty($this->getFPages())) {
+            $elements[] = $this->createElement('fpage', $this->getFPages());
+        }
+        if (!empty($this->getLPages())) {
+            $elements[] = $this->createElement('lpage', $this->getLPages());
+        }
+
+        //<page-range>
+        if (!empty($this->getPageRange())) {
+            $elements[] = $this->createElement('page-range', $this->getPageRange());
+        }
+
+        //<elocation-id>
+        if (!empty($this->getElocationId())) {
+            $elements[] = $this->createElement('elocation-id', $this->getElocationId());
+        }
+
+        //<source> tag creation if proceedings title exists
+        $source = $this->getSource();
+        if (!empty($source) && $source !== $confName) {
+            $elements[] = $this->createElement('source', $source);
+        }
+
+        //<article-title> tag creation
+        if (!empty($this->getTitle())) {
+            $elements[] = $this->createElement('article-title', $this->getTitle());
+        }
+
+        //<comment> tag creation only if not empty and not identical to conf-name/source
+        $comment = $this->getComment();
+        if (!empty($comment) && $comment !== $confName && $comment !== $source) {
+            $elements[] = $this->createElement('comment', $comment);
+        }
+
         return $elements;
     }
 

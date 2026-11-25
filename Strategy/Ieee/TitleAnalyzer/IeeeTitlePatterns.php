@@ -30,12 +30,27 @@ class IeeeTitlePatterns {
      * Publication type detection keywords
      */
     public const TYPE_CONFERENCE_REGEX = '/\b(?:in\s+proc|proc|proceedings|conference|congreso|symposium|simposio|workshop|conf)(?:\.|\b)/iu';
-    public const TYPE_THESIS_REGEX = '/\b(?:ph\.?d\.?\s*(?:dissertation|thesis)|m\.?s\.?\s*thesis|master(?:\'s)?\s*thesis|tesis\s*(?:doctoral|de\s*maestr[ií]a|de\s*grado|de\s*licenciatura|fin\s*de\s*m[aá]ster)|trabajo\s*fin\s*de\s*(?:m[aá]ster|grado))\b/iu';
-    public const THESIS_DEGREE_REGEX = '/\b(Ph\.?D\.?\s*dissertation|M\.?S\.?\s*thesis|Master(?:\'s)?\s*thesis|Tesis\s*(?:doctoral|de\s*maestr[ií]a|de\s*grado|de\s*licenciatura|fin\s*de\s*m[aá]ster))\b/iu';
+    public const TYPE_THESIS_REGEX = '/\b(?:ph\.?d\.?\s*(?:dissertation|thesis)|m\.?s\.?\s*thesis|master(?:\'s)?\s*thesis|tesis\s*(?:doctoral|de\s*maestr[ií]a|de\s*grado|de\s*licenciatura|fin\s*de\s*m[aá]ster)|trabajo\s*(?:fin\s*de\s*|de\s*fin\s*de\s*)(?:m[aá]ster|grado))\b/iu';
+    public const THESIS_DEGREE_REGEX = '/\b(Ph\.?D\.?\s*dissertation|Ph\.?D\.?\s*thesis|M\.?S\.?\s*thesis|Master(?:\'s)?\s*thesis|Tesis\s*(?:doctoral|de\s*maestr[ií]a|de\s*grado|de\s*licenciatura|fin\s*de\s*m[aá]ster)|Trabajo\s*(?:Fin\s*de\s*|de\s*Fin\s*de\s*)(?:M[aá]ster|Grado))\b/iu';
     public const CHAPTER_INDICATOR = '/\b(?:in|en)\s+(?:e-book|book|livro|libro)\b/i';
 
     /**
      * Publisher & City in books: "City, Country: Publisher, Year"
      */
     public const BOOK_PUBLISHER_REGEX = '/(?:\.|\,)\s*([A-ZÁÉÍÓÚ][\p{L}\s\.,\-]+?)\s*:\s*([A-ZÁÉÍÓÚ][\p{L}0-9\s\.\-&]+?)(?:,\s*(?:19\d{2}|20\d{2})|\.|$)/u';
+
+    /**
+     * Conference location pattern: ", City, State, Country, Year" or ", City, Country, Year"
+     */
+    public const CONF_LOC_REGEX = '/,\s*([A-ZÁÉÍÓÚ][a-zA-ZáéíóúÁÉÍÓÚ\s\.\-]+(?:,\s*[A-Z]{2})?(?:,\s*[A-ZÁÉÍÓÚ][a-zA-ZáéíóúÁÉÍÓÚ\s]+)?),\s*(?:19\d{2}|20\d{2})/u';
+
+    /**
+     * Editor in book chapter: "in Title, Name Surname, Ed."
+     */
+    public const CHAPTER_EDITOR_REGEX = '/(?:in|en)\s+(?P<source>.+?),\s*(?P<editor>[A-Z]\.[\s\p{L}\.\-]+?)\s*,\s*(?:Ed\.|Eds\.|Coord\.|Coords\.)/iu';
+
+    /**
+     * Web page access date: "Accessed: Feb. 1, 2009" or "Accedido: 10 de marzo de 2021"
+     */
+    public const WEB_ACCESSED_REGEX = '/(?:accessed|accedido|consultado|recuperado)(?:\s+el)?\s*:?\s*([a-zA-Z0-9\s\.,]+?)(?=\s*(?:de\s+https?:\/\/|de\s+www\.)|\s*\[|\s*(?:available|disponible)\b|\.?\s*$)/iu';
 }

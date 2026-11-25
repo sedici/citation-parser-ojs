@@ -14,59 +14,79 @@ class ThesisPrinter extends TitlePrinter implements EnrichmentInstitutionInterfa
         return "";
     }
 
-    public function createXMLElements(): array {
-        /*
-            <publisher-name>Arizona State University</publisher-name>
-            <part-title>Part 2, Space medicine</part-title>
-            <source>Human factors: aerospace medicine and the origins of manned space flight in the United States</source>
-            <comment>[dissertation]</comment>
-
-            <publisher-loc>Santiago, Chile</publisher-loc>
-            <publisher-name>Facultad de Medicina, Escuela de Salud pública, Universidad Mayor</publisher-name>
-            <comment>
-        */
-
-        $elements = [];
-
-        //<article-title> tag creation
-        $sourceElement = $this->createElement('article-title',$this->getSource());
-        $elements[] = $sourceElement;
-
-        //<comment> tag creation
-        $commentElement = $this->createElement('comment',$this->getComment());
-        $elements[] = $commentElement;
-
-        //<publisher-loc> tag creation
-        $publisherLocElement = $this->createElement('publisher-loc',$this->getPublisherLoc());
-        $elements[] = $publisherLocElement;
-
-        //<publisher-name> tag creation if exists.
-        $publisherName = $this->getPublisherName();
-        if (!empty($publisherName)) {
-            $publisherNameElement = $this->createElement('publisher-name',$publisherName );
-            $elements[] = $publisherNameElement;
-
-            $result = $this->enrichInstitutionData($publisherName);
-            if ($result) $elements[] = $result;
+    public function getDegree(){
+        $degree = $this->get('degree');
+        if (!empty($degree)) {
+            return trim($degree, '[] ');
         }
-        
-        return $elements;
+        $comment = $this->get('comment');
+        if (!empty($comment) && preg_match('/(?:dissertation|thesis|tesis|grado|m[aá]ster)/i', $comment)) {
+            return trim($comment, '[] ');
+        }
+        return '';
+    }
+
+    public function getInstitution(){
+        return $this->get('institution') ?: ($this->get('publisher-name') ?: ($this->get('publishername') ?: ''));
+    }
+
+    public function getPublisherLoc(){
+        return $this->get('publisher-loc') ?: ($this->get('publisherloc') ?: '');
+    }
+
+    public function getComment(){
+        return $this->get('comment') ?: '';
+    }
+
+    public function getPublisherName(){
+        return $this->get('publisher-name') ?: ($this->get('publishername') ?: '');
     }
 
     public function getSource(){
         return $this->getTitle();
     }
 
-    public function getComment(){
-        return $this->get('comment');
-    }
+    public function createXMLElements(): array {
+        $elements = [];
 
-    public function getPublisherName(){
-        return $this->get('publisher-name');
-    }
+        //<article-title> tag creation
+        if (!empty($this->getSource())) {
+            $elements[] = $this->createElement('article-title', $this->getSource());
+        }
 
-    public function getPublisherLoc(){
-        return $this->get('publisher-loc');
+        //<degree> tag creation (Texture standard)
+        $degree = $this->getDegree();
+        if (!empty($degree)) {
+            $elements[] = $this->createElement('degree', $degree);
+        }
+
+        //<institution> tag creation (Texture standard)
+        $institution = $this->getInstitution();
+        if (!empty($institution)) {
+            $elements[] = $this->createElement('institution', $institution);
+            $result = $this->enrichInstitutionData($institution);
+            if ($result) $elements[] = $result;
+        }
+
+        //<publisher-loc> tag creation only if exists
+        $loc = $this->getPublisherLoc();
+        if (!empty($loc)) {
+            $elements[] = $this->createElement('publisher-loc', $loc);
+        }
+
+        //<publisher-name> tag creation if exists and distinct from institution
+        $pubName = $this->getPublisherName();
+        if (!empty($pubName) && $pubName !== $institution) {
+            $elements[] = $this->createElement('publisher-name', $pubName);
+        }
+
+        //<comment> tag creation only if exists and distinct from degree
+        $comment = $this->getComment();
+        if (!empty($comment) && trim($comment, '[] ') !== $degree && $comment !== $institution) {
+            $elements[] = $this->createElement('comment', $comment);
+        }
+        
+        return $elements;
     }
 
     public function enrichInstitutionData(string $name) {

@@ -134,9 +134,36 @@ assertCondition($parsedThesis['comment'] === '[Tesis doctoral]', 'Thesis: Degree
 assertCondition($parsedThesis['publisher-name'] === 'Univ. Nairobi', 'Thesis: Institution Univ. Nairobi extracted');
 
 // -------------------------------------------------------------
+// 6. Webpages & Online Resources
+// -------------------------------------------------------------
+echo "\n--- 6. Webpages & Online Resources ---\n";
+$refWeb1 = '[10] B. Appleton, “Agile self-organizing teams,” ACME Blog, Jun. 16, 2009. [Online]. Available: http://bradapp.blogspot.com/2009/06/agile-self-organizing-teams.html';
+$refObjWeb1 = new Reference($refWeb1, 'ieee');
+$parsedWeb1 = $refObjWeb1->getTitle();
+$authorsWeb1 = $refObjWeb1->getAuthor()['authors'] ?? [];
+$dateWeb1 = $refObjWeb1->getDate();
+$urlWeb1 = $refObjWeb1->getURL();
+
+assertCondition($refObjWeb1->getType() === 'webpage', 'Webpage 1: Type detected as webpage');
+assertCondition(count($authorsWeb1) === 1 && $authorsWeb1[0]['apellido'] === 'Appleton', 'Webpage 1: Author B. Appleton');
+assertCondition($parsedWeb1['article-title'] === 'Agile self-organizing teams', 'Webpage 1: Article title extracted');
+assertCondition($parsedWeb1['source'] === 'ACME Blog', 'Webpage 1: Website source ACME Blog');
+assertCondition($dateWeb1['year'] === '2009' && $dateWeb1['month'] === '6' && $dateWeb1['day'] === '16', 'Webpage 1: Date parsed');
+assertCondition(isset($urlWeb1['url']) && strpos($urlWeb1['url'], 'bradapp.blogspot.com') !== false, 'Webpage 1: URL parsed');
+
+// Webpage with Accessed date
+$refWeb2 = 'J. Smith, “Obama inaugurated as President,” CNN.com. Accessed: Feb. 1, 2009. [Online.] Available: http://www.cnn.com/POLITICS/01/21/obama_inaugurated/index.html';
+$refObjWeb2 = new Reference($refWeb2, 'ieee');
+$parsedWeb2 = $refObjWeb2->getTitle();
+
+assertCondition($refObjWeb2->getType() === 'webpage', 'Webpage 2: Type detected as webpage');
+assertCondition($parsedWeb2['source'] === 'CNN.com', 'Webpage 2: Website source CNN.com');
+assertCondition($parsedWeb2['date_in_citation'] === 'Feb. 1, 2009', 'Webpage 2: Access date Feb. 1, 2009 extracted');
+
+// -------------------------------------------------------------
 // 7. Institutional Authors
 // -------------------------------------------------------------
-echo "\n--- 6. Institutional Authors ---\n";
+echo "\n--- 7. Institutional Authors ---\n";
 $refInst = '[10] IEEE Standards Association, “IEEE Standard for Learning Object Metadata,” IEEE Std 1484.12.1-2020, 2020.';
 $refObjInst = new Reference($refInst, 'ieee');
 $authorData = $refObjInst->getAuthor();
@@ -172,6 +199,26 @@ assertCondition(strpos($xml, '<ref id="parser_1">') !== false, 'JATS XML: Contai
 assertCondition(strpos($xml, '<article-title>') !== false, 'JATS XML: Journal has article-title');
 assertCondition(strpos($xml, '<source>Metodologia da ciência: filosofia e prática da pesquisa</source>') !== false, 'JATS XML: Book has clean source');
 assertCondition(strpos($xml, '<publisher-name>Pioneira Thomson Learning</publisher-name>') !== false, 'JATS XML: Book has publisher-name');
+assertCondition(strpos($xml, '<publisher-loc>São Paulo</publisher-loc>') !== false, 'JATS XML: Book has publisher-loc');
+assertCondition(strpos($xml, '<page-range>113-115</page-range>') !== false, 'JATS XML: Journal has page-range');
+
+// XML generation for confproc, chapter, thesis and webpage
+$dom2 = new DOMDocument('1.0', 'UTF-8');
+$back2 = $dom2->createElement('back');
+$dom2->appendChild($back2);
+$manager2 = new ReferencesManager($dom2, $back2, [$refConf, $refChapter, $refThesis, $refWeb1, $refWeb2], 'ieee');
+$xml2 = $dom2->saveXML();
+
+assertCondition(strpos($xml2, '<fpage>234</fpage>') !== false, 'JATS XML: Confproc has fpage');
+assertCondition(strpos($xml2, '<page-range>234-238</page-range>') !== false, 'JATS XML: Confproc has page-range');
+assertCondition(strpos($xml2, '<publisher-loc>Campina Grande</publisher-loc>') !== false, 'JATS XML: Chapter has publisher-loc');
+assertCondition(strpos($xml2, '<page-range>827-841</page-range>') !== false, 'JATS XML: Chapter has page-range');
+assertCondition(strpos($xml2, '<degree>Tesis doctoral</degree>') !== false, 'JATS XML: Thesis has degree tag');
+assertCondition(strpos($xml2, '<institution>Univ. Nairobi</institution>') !== false, 'JATS XML: Thesis has institution tag');
+assertCondition(strpos($xml2, 'publication-type="webpage"') !== false, 'JATS XML: Webpage publication-type exists');
+assertCondition(strpos($xml2, '<source>ACME Blog</source>') !== false, 'JATS XML: Webpage has source ACME Blog');
+assertCondition(strpos($xml2, '<article-title>Agile self-organizing teams</article-title>') !== false, 'JATS XML: Webpage has article-title');
+assertCondition(strpos($xml2, '<date-in-citation iso-8601-date="2009-02-01">Feb. 1, 2009</date-in-citation>') !== false, 'JATS XML: Webpage has date-in-citation with ISO date');
 
 echo "\n=========================================\n";
 echo "RESULTADO: $passed superadas, $failed fallidas.\n";

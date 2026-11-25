@@ -20,11 +20,13 @@ class IeeeTitleAnalyzer {
     /**
      * Detects publication type from container or reference text.
      */
-    public function detectPublicationType(string $text, bool $hasQuotes): string {
-        if (preg_match(IeeeTitlePatterns::TYPE_CONFERENCE_REGEX, $text)) {
+    public function detectPublicationType(string $text, bool $hasQuotes, array $urlData = [], ?string $fullText = null): string {
+        $context = $fullText ?? $text;
+
+        if (preg_match(IeeeTitlePatterns::TYPE_CONFERENCE_REGEX, $text) || preg_match(IeeeTitlePatterns::TYPE_CONFERENCE_REGEX, $context)) {
             return 'confproc';
         }
-        if (preg_match(IeeeTitlePatterns::TYPE_THESIS_REGEX, $text)) {
+        if (preg_match(IeeeTitlePatterns::TYPE_THESIS_REGEX, $text) || preg_match(IeeeTitlePatterns::TYPE_THESIS_REGEX, $context)) {
             return 'thesis';
         }
 
@@ -33,6 +35,20 @@ class IeeeTitleAnalyzer {
                 (preg_match('/^(?:in|en)\s+/i', $text) && preg_match(IeeeTitlePatterns::BOOK_PUBLISHER_REGEX, $text))) {
                 return 'chapter';
             }
+
+            // Check if webpage: has online markers or URL, but NO DOI and NO journal volume/issue/pages
+            $hasDoi = !empty($urlData['doi']) || preg_match(IeeeUrlPatterns::DOI_REGEX, $context);
+            $hasVolIssuePages = preg_match(IeeeTitlePatterns::VOLUME_REGEX, $text) ||
+                                preg_match(IeeeTitlePatterns::ISSUE_REGEX, $text) ||
+                                preg_match(IeeeTitlePatterns::PAGES_REGEX, $text);
+
+            $hasOnlineMarkers = !empty($urlData['url']) ||
+                                preg_match('/\[(?:Online|En\s*l[ií]nea|Online\s*Video)\]|Available:|Disponible:|Accessed:|Accedido:|Consultado:|Recuperado:/iu', $context);
+
+            if ($hasOnlineMarkers && !$hasDoi && !$hasVolIssuePages) {
+                return 'webpage';
+            }
+
             return 'journal';
         }
 
@@ -41,8 +57,15 @@ class IeeeTitleAnalyzer {
             return 'book';
         }
 
-        // Check if online resource without quotes
-        if (preg_match('/\[(?:Online|En\s*l[ií]nea)\]|https?:\/\//i', $text)) {
+        $hasDoi = !empty($urlData['doi']) || preg_match(IeeeUrlPatterns::DOI_REGEX, $context);
+        $hasVolIssuePages = preg_match(IeeeTitlePatterns::VOLUME_REGEX, $text) ||
+                            preg_match(IeeeTitlePatterns::ISSUE_REGEX, $text) ||
+                            preg_match(IeeeTitlePatterns::PAGES_REGEX, $text);
+
+        $hasOnlineMarkers = !empty($urlData['url']) ||
+                            preg_match('/\[(?:Online|En\s*l[ií]nea|Online\s*Video)\]|Available:|Disponible:|Accessed:|Accedido:|Consultado:|Recuperado:/iu', $context);
+
+        if ($hasOnlineMarkers && !$hasDoi && !$hasVolIssuePages) {
             return 'webpage';
         }
 
@@ -78,14 +101,73 @@ class IeeeTitleAnalyzer {
         }
 
         $publisher = '';
+        $city = '';
         if (preg_match(IeeeTitlePatterns::BOOK_PUBLISHER_REGEX, $containerText, $pm)) {
+            $city = trim($pm[1]);
             $publisher = trim($pm[2]);
         }
 
-        // Extract container / source name: everything before volume, issue, pages, or year
-        $source = $this->extractSourceFromContainer($containerText);
+        // Conference location
+        $confLoc = '';
+        if ($pubType === 'confproc' && preg_match(IeeeTitlePatterns::CONF_LOC_REGEX, $containerText, $clm)) {
+            $candidateLoc = trim($clm[1]);
+            if (!preg_match('/\b(?:vol|no|pp|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)\b/i', $candidateLoc)) {
+                $confLoc = $candidateLoc;
+            }
+        }
 
-        return [
+        // Chapter editors
+        $chapterEditor = [];
+        if ($pubType === 'chapter' && preg_match(IeeeTitlePatterns::CHAPTER_EDITOR_REGEX, $containerText, $cem)) {
+            $rawEditor = trim($cem['editor']);
+            if (preg_match('/^([A-Z]\.[\s[A-Z]\.]*)\s+([A-ZÁÉÍÓÚ][\p{L}\-\s]+)$/u', $rawEditor, $em)) {
+                $chapterEditor = [
+                    'contributorname1' => trim($em[1]),
+                    'contributorsurname1' => trim($em[2]),
+                ];
+            }
+        }
+
+        // Thesis metadata in quoted container
+        $degree = '';
+        $institution = '';
+        $thesisLoc = '';
+        if ($pubType === 'thesis' && preg_match(IeeeTitlePatterns::THESIS_DEGREE_REGEX, $containerText, $tdm)) {
+            $degree = $tdm[1];
+            $afterDegree = preg_replace('/^.*?' . preg_quote($degree, '/') . '[,.]?\s*/iu', '', $containerText);
+            $afterDegree = preg_replace('/,\s*(?:19\d{2}|20\d{2})\b.*/', '', $afterDegree);
+            $afterDegree = trim($afterDegree, " \t\n\r,.");
+            if (strpos($afterDegree, ',') !== false) {
+                $parts = array_map('trim', explode(',', $afterDegree));
+                $institution = array_shift($parts);
+                $thesisLoc = implode(', ', $parts);
+            } else {
+                $institution = $afterDegree;
+            }
+        }
+
+        // Webpage access date
+        $dateInCitation = '';
+        if (preg_match(IeeeTitlePatterns::WEB_ACCESSED_REGEX, $containerText, $wam)) {
+            $dateInCitation = trim($wam[1], " \t\n\r,.;");
+        }
+
+        if ($pubType === 'webpage') {
+            $source = $this->extractWebSource($containerText);
+        } else {
+            // Extract container / source name: everything before volume, issue, pages, or year
+            $source = $this->extractSourceFromContainer($containerText);
+            if ($confLoc && strpos($source, $confLoc) !== false) {
+                $source = trim(str_replace($confLoc, '', $source), " \t\n\r,.");
+            }
+            if (!empty($chapterEditor) && preg_match(IeeeTitlePatterns::CHAPTER_EDITOR_REGEX, $containerText, $cem)) {
+                $source = trim($cem['source'], " \t\n\r,.");
+            }
+        }
+
+        $loc = $confLoc ?: ($thesisLoc ?: $city);
+
+        $result = [
             'title' => $rawTitle,
             'titulo' => $rawTitle,
             'article-title' => $rawTitle,
@@ -93,21 +175,35 @@ class IeeeTitleAnalyzer {
             'source' => $source,
             'revista' => $source,
             'book' => $source,
-            'publishername' => $publisher ?: $source,
-            'publisher-name' => $publisher ?: $source,
-            'comment' => $source,
+            'conf-name' => $source,
+            'conf-loc' => $confLoc,
+            'publishername' => $publisher ?: ($institution ?: $source),
+            'publisher-name' => $publisher ?: ($institution ?: $source),
+            'institution' => $institution,
+            'degree' => $degree,
+            'comment' => !empty($degree) ? '[' . $degree . ']' : $source,
             'volumen' => $volume,
             'volume' => $volume,
             'nedicio' => $issue,
             'issue' => $issue,
             'nedition' => '',
             'editorial' => $publisher,
+            'publisher-loc' => $loc,
+            'publisherloc' => $loc,
             'paginas' => $pages,
             'pages' => $pages,
+            'page-range' => $pages,
             'fpage' => $fpage,
             'lpage' => $lpage,
             'elocation-id' => $elocationId,
+            'date_in_citation' => $dateInCitation,
         ];
+
+        if (!empty($chapterEditor)) {
+            $result = array_merge($result, $chapterEditor);
+        }
+
+        return $result;
     }
 
     /**
@@ -124,25 +220,97 @@ class IeeeTitleAnalyzer {
     }
 
     /**
-     * Parses unquoted references (books, theses, etc.).
+     * Cleans and extracts website name from container text for webpages.
+     */
+    public function extractWebSource(string $containerText): string {
+        $s = preg_replace('/^(?:in|en)\s+/iu', '', $containerText);
+        $s = preg_replace(IeeeUrlPatterns::ONLINE_ANNOTATION_REGEX, '', $s);
+        $s = preg_replace('/(?:Available|Disponible)(?:\s*(?:at|en))?:?\s*/iu', '', $s);
+        $s = preg_replace(IeeeUrlPatterns::GENERIC_URL_REGEX, '', $s);
+        $s = preg_replace(IeeeTitlePatterns::WEB_ACCESSED_REGEX, '', $s);
+        $monthPatterns = substr(IeeeDatePatterns::MONTH_REGEX, 1, -2);
+        $s = preg_replace('/,?\s*(?:' . $monthPatterns . ')\.?,?\s*(?:\d{1,2},?)?\s*(?:19\d{2}|20\d{2})?.*/iu', '', $s);
+        $s = preg_replace('/,?\s*(?:19\d{2}|20\d{2})\b.*/', '', $s);
+
+        $s = trim($s, " \t\n\r,.;");
+        if (preg_match('/^\d+$/', $s)) {
+            return '';
+        }
+        return $s;
+    }
+
+    /**
+     * Parses unquoted references (books, theses, webpages, etc.).
      */
     public function parseUnquotedContent(string $restText, string $pubType): array {
+        // Handle Webpage references
+        if ($pubType === 'webpage') {
+            $dateInCitation = '';
+            if (preg_match(IeeeTitlePatterns::WEB_ACCESSED_REGEX, $restText, $wam)) {
+                $dateInCitation = trim($wam[1], " \t\n\r,.;");
+            }
+
+            $cleanRest = preg_replace(IeeeTitlePatterns::WEB_ACCESSED_REGEX, '', $restText);
+            $cleanRest = preg_replace('/,?\s*\((?:19\d{2}|20\d{2})\)/', '', $cleanRest);
+            $cleanRest = preg_replace('/,?\s*(?:19\d{2}|20\d{2})\b/', '', $cleanRest);
+            $cleanRest = trim($cleanRest, " \t\n\r,.;");
+
+            $title = $cleanRest;
+            $source = '';
+            if (preg_match('/^(.+?)\.\s+([A-ZÁÉÍÓÚ][\p{L}0-9\s\.\-]+)$/u', $cleanRest, $sm)) {
+                $title = trim($sm[1], " \t\n\r,.;");
+                $source = trim($sm[2], " \t\n\r,.;");
+            }
+
+            return [
+                'title' => $title,
+                'titulo' => $title,
+                'article-title' => $title,
+                'article_title' => $title,
+                'source' => $source,
+                'date_in_citation' => $dateInCitation,
+                'publisher-loc' => '',
+                'publisherloc' => '',
+                'editorial' => '',
+                'publisher-name' => '',
+                'publishername' => '',
+                'volumen' => '',
+                'volume' => '',
+                'paginas' => '',
+                'pages' => '',
+                'page-range' => '',
+                'fpage' => '',
+                'lpage' => '',
+            ];
+        }
+
         // Handle Thesis references
         if ($pubType === 'thesis' && preg_match(IeeeTitlePatterns::THESIS_DEGREE_REGEX, $restText, $tm, PREG_OFFSET_CAPTURE)) {
             $rawTitle = trim(substr($restText, 0, $tm[0][1]), " \t\n\r,.");
             $degree = $tm[1][0];
             $afterDegree = trim(substr($restText, $tm[0][1] + strlen($tm[0][0])), " \t\n\r,.");
-            $institution = preg_replace('/,\s*(?:19\d{2}|20\d{2})\b.*/', '', $afterDegree);
-            $institution = trim($institution, " \t\n\r,.");
+            $cleanAfter = preg_replace('/,\s*(?:19\d{2}|20\d{2})\b.*/', '', $afterDegree);
+            $cleanAfter = trim($cleanAfter, " \t\n\r,.");
+
+            $institution = $cleanAfter;
+            $loc = '';
+            if (strpos($cleanAfter, ',') !== false) {
+                $parts = array_map('trim', explode(',', $cleanAfter));
+                $institution = array_shift($parts);
+                $loc = implode(', ', $parts);
+            }
 
             return [
                 'title' => $rawTitle,
                 'titulo' => $rawTitle,
                 'source' => $rawTitle,
                 'comment' => '[' . $degree . ']',
+                'degree' => $degree,
+                'institution' => $institution,
                 'publisher-name' => $institution,
                 'publishername' => $institution,
-                'publisher-loc' => '',
+                'publisher-loc' => $loc,
+                'publisherloc' => $loc,
             ];
         }
 
@@ -175,11 +343,18 @@ class IeeeTitleAnalyzer {
             'source' => $cleanTitle,
             'editorial' => $publisher,
             'publisher-name' => $publisher,
+            'publishername' => $publisher,
             'edicion' => $edition,
             'nedicion' => $editionNum,
             'publisher-loc' => $city,
+            'publisherloc' => $city,
             'volumen' => '',
+            'volume' => '',
             'paginas' => '',
+            'pages' => '',
+            'page-range' => '',
+            'fpage' => '',
+            'lpage' => '',
         ];
     }
 }

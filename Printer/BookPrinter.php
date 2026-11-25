@@ -34,16 +34,38 @@ class BookPrinter extends TitlePrinter{
         return $this->get('editorial');
     }
 
+    public function getPublisherLoc(){
+        return $this->get('publisher-loc') ?: $this->get('publisherloc');
+    }
+
     public function createXMLElements(): array {
         $elements = [];
         
         //<source> tag creation
-        $sourceElement = $this->createElement('source',$this->getSource());
-        $elements[] = $sourceElement;
+        if (!empty($this->getSource())) {
+            $elements[] = $this->createElement('source', $this->getSource());
+        }
 
-        //<publisher-name> tag creation
-        $publishernamElement = $this->createElement('publisher-name',$this->getEditorial());
-        $elements[] = $publishernamElement;
+        //<edition> tag creation
+        $edition = $this->getEditionNumber() ?: $this->getEdition();
+        if (!empty($edition)) {
+            $elements[] = $this->createElement('edition', $edition);
+        }
+
+        //<publisher-loc> tag creation
+        if (!empty($this->getPublisherLoc())) {
+            $elements[] = $this->createElement('publisher-loc', $this->getPublisherLoc());
+        }
+
+        //<publisher-name> tag creation (only if not empty)
+        if (!empty($this->getEditorial())) {
+            $elements[] = $this->createElement('publisher-name', $this->getEditorial());
+        }
+
+        //<volume> tag creation
+        if (!empty($this->getVolumen())) {
+            $elements[] = $this->createElement('volume', $this->getVolumen());
+        }
         
         return $elements;
     }

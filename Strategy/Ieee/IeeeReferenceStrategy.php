@@ -40,6 +40,9 @@ class IeeeReferenceStrategy implements ReferenceStrategyInterface {
         $urlData = $urlResult['value'];
         $urlType = $urlResult['expression'];
 
+        // Preserve raw text before stripping identifiers for accurate type detection
+        $rawCitationText = $cleanText;
+
         // Clean text by stripping trailing DOI and URL to avoid parsing interference
         $cleanText = $this->urlAnalyzer->stripIdentifiers($cleanText);
 
@@ -61,11 +64,11 @@ class IeeeReferenceStrategy implements ReferenceStrategyInterface {
             $authors = $authorResult['value'];
             $authorType = $authorResult['expression'];
 
-            $pubType = $this->titleAnalyzer->detectPublicationType($containerText, true);
+            $pubType = $this->titleAnalyzer->detectPublicationType($containerText, true, $urlData, $rawCitationText);
             $titleData = $this->titleAnalyzer->parseQuotedContainer($rawTitle, $containerText, $pubType);
         } else {
             // No quotation marks: typically books, manuals, or standard/thesis references
-            $pubType = $this->titleAnalyzer->detectPublicationType($cleanText, false);
+            $pubType = $this->titleAnalyzer->detectPublicationType($cleanText, false, $urlData, $rawCitationText);
 
             // Split authors from content in unquoted references
             $authorsText = '';
