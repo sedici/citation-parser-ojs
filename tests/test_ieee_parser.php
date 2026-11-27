@@ -631,6 +631,123 @@ $xmlConf27 = $domConf27->saveXML();
 assertCondition(strpos($xmlConf27, '<conf-name>23rd Int. Meshing Roundtable</conf-name>') !== false, 'Confproc 27 XML: conf-name tag');
 assertCondition(strpos($xmlConf27, '<conf-loc>London, U.K.</conf-loc>') !== false, 'Confproc 27 XML: conf-loc tag');
 
+// --- 14. IEEE Theses and Dissertations Variants (thesis) ---
+echo "\n--- 14. IEEE Theses and Dissertations Variants (thesis) ---\n";
+
+// Ref 28: Ph.D. dissertation with Department, University, and Location
+$refThesis28 = '[28] J. O. Williams, “Narrow-band analyzer,” Ph.D. dissertation, Dept. Elect. Eng., Harvard Univ., Cambridge, MA, USA, 1993.';
+$refObjThesis28 = new Reference($refThesis28, 'ieee');
+$titleThesis28 = $refObjThesis28->getTitle();
+assertCondition($refObjThesis28->getType() === 'thesis', 'Thesis 28: Type detected as thesis');
+assertCondition($titleThesis28['degree'] === 'Ph.D. dissertation', 'Thesis 28: Degree extracted');
+assertCondition($titleThesis28['institution'] === 'Dept. Elect. Eng., Harvard Univ.', 'Thesis 28: Institution combines department and university');
+assertCondition($titleThesis28['publisher-loc'] === 'Cambridge, MA, USA', 'Thesis 28: Location isolated without university');
+$domThesis28 = new DOMDocument('1.0', 'UTF-8');
+$backThesis28 = $domThesis28->createElement('back');
+$domThesis28->appendChild($backThesis28);
+$managerThesis28 = new ReferencesManager($domThesis28, $backThesis28, [$refThesis28], 'ieee');
+$xmlThesis28 = $domThesis28->saveXML();
+assertCondition(strpos($xmlThesis28, '<institution>Dept. Elect. Eng., Harvard Univ.</institution>') !== false, 'Thesis 28 XML: Clean institution tag');
+assertCondition(strpos($xmlThesis28, '<publisher-loc>Cambridge, MA, USA</publisher-loc>') !== false, 'Thesis 28 XML: Clean publisher-loc tag');
+assertCondition(strpos($xmlThesis28, '<degree>Ph.D. dissertation</degree>') !== false, 'Thesis 28 XML: degree tag');
+
+// Ref 29: M.S. thesis with Department, University, and International Location
+$refThesis29 = '[29] N. Kawasaki, “Parametric study of thermal and chemical nonequilibrium nozzle flow,” M.S. thesis, Dept. Electron. Eng., Osaka Univ., Osaka, Japan, 1993.';
+$refObjThesis29 = new Reference($refThesis29, 'ieee');
+$titleThesis29 = $refObjThesis29->getTitle();
+assertCondition($refObjThesis29->getType() === 'thesis', 'Thesis 29: Type detected as thesis');
+assertCondition($titleThesis29['institution'] === 'Dept. Electron. Eng., Osaka Univ.', 'Thesis 29: Institution combines Dept and Osaka Univ.');
+assertCondition($titleThesis29['publisher-loc'] === 'Osaka, Japan', 'Thesis 29: Location isolated');
+$domThesis29 = new DOMDocument('1.0', 'UTF-8');
+$backThesis29 = $domThesis29->createElement('back');
+$domThesis29->appendChild($backThesis29);
+$managerThesis29 = new ReferencesManager($domThesis29, $backThesis29, [$refThesis29], 'ieee');
+$xmlThesis29 = $domThesis29->saveXML();
+assertCondition(strpos($xmlThesis29, '<institution>Dept. Electron. Eng., Osaka Univ.</institution>') !== false, 'Thesis 29 XML: Clean institution tag');
+assertCondition(strpos($xmlThesis29, '<publisher-loc>Osaka, Japan</publisher-loc>') !== false, 'Thesis 29 XML: Clean publisher-loc tag');
+
+// Ref 30: Thesis with Technical Report number
+$refThesis30 = '[30] N. M. Amer, “The effects of homogeneous magnetic fields on developments of tribolium confusum,” Ph.D. dissertation, Radiation Lab., Univ. California, Berkeley, Tech. Rep. 16854, 1995. *** The state abbreviation is omitted if the name of the university includes the state name, i.e., “Univ. California, Berkeley.”***';
+$refObjThesis30 = new Reference($refThesis30, 'ieee');
+$titleThesis30 = $refObjThesis30->getTitle();
+assertCondition($refObjThesis30->getType() === 'thesis', 'Thesis 30: Type detected as thesis');
+assertCondition($titleThesis30['institution'] === 'Radiation Lab., Univ. California', 'Thesis 30: Institution combines Lab and University');
+assertCondition($titleThesis30['publisher-loc'] === 'Berkeley', 'Thesis 30: Location isolated without Tech. Rep.');
+assertCondition(strpos($titleThesis30['comment'], 'Tech. Rep. 16854') !== false, 'Thesis 30: Technical report extracted to comment');
+$domThesis30 = new DOMDocument('1.0', 'UTF-8');
+$backThesis30 = $domThesis30->createElement('back');
+$domThesis30->appendChild($backThesis30);
+$managerThesis30 = new ReferencesManager($domThesis30, $backThesis30, [$refThesis30], 'ieee');
+$xmlThesis30 = $domThesis30->saveXML();
+assertCondition(strpos($xmlThesis30, '<institution>Radiation Lab., Univ. California</institution>') !== false, 'Thesis 30 XML: Clean institution tag');
+assertCondition(strpos($xmlThesis30, '<publisher-loc>Berkeley</publisher-loc>') !== false, 'Thesis 30 XML: Clean publisher-loc tag');
+assertCondition(strpos($xmlThesis30, '<comment>Tech. Rep. 16854</comment>') !== false, 'Thesis 30 XML: Clean comment tag for technical report');
+
+// Ref 31: Unquoted French Thesis (Becle)
+$refThesis31 = '[31] C. Becle, These de doctoral d’etat, Univ. Grenoble, Grenoble, France, 1968.';
+$refObjThesis31 = new Reference($refThesis31, 'ieee');
+$titleThesis31 = $refObjThesis31->getTitle();
+assertCondition($refObjThesis31->getType() === 'thesis', 'Thesis 31: Type detected as thesis');
+assertCondition($titleThesis31['degree'] === 'These de doctoral d’etat', 'Thesis 31: Degree extracted');
+assertCondition($titleThesis31['institution'] === 'Univ. Grenoble', 'Thesis 31: Institution Univ. Grenoble');
+assertCondition($titleThesis31['publisher-loc'] === 'Grenoble, France', 'Thesis 31: Location Grenoble, France');
+$domThesis31 = new DOMDocument('1.0', 'UTF-8');
+$backThesis31 = $domThesis31->createElement('back');
+$domThesis31->appendChild($backThesis31);
+$managerThesis31 = new ReferencesManager($domThesis31, $backThesis31, [$refThesis31], 'ieee');
+$xmlThesis31 = $domThesis31->saveXML();
+assertCondition(strpos($xmlThesis31, 'publication-type="thesis"') !== false, 'Thesis 31 XML: publication-type thesis');
+assertCondition(strpos($xmlThesis31, '<institution>Univ. Grenoble</institution>') !== false, 'Thesis 31 XML: institution tag');
+assertCondition(strpos($xmlThesis31, '<publisher-loc>Grenoble, France</publisher-loc>') !== false, 'Thesis 31 XML: publisher-loc tag');
+
+// Ref 32: Thesis with www. URL without http:// prefix
+$refThesis32 = '[32] F. Jensen, “Electromagnetic near-field far-field correlations,” Ph.D. dissertation, Dept. Elect. Eng., Tech. Univ. Denmark, Lyngby, Denmark, 1970. [Online]. Available: www.tud.ed/jensen/diss';
+$refObjThesis32 = new Reference($refThesis32, 'ieee');
+$titleThesis32 = $refObjThesis32->getTitle();
+$urlThesis32 = $refObjThesis32->getURL();
+assertCondition($refObjThesis32->getType() === 'thesis', 'Thesis 32: Type detected as thesis');
+assertCondition($titleThesis32['institution'] === 'Dept. Elect. Eng., Tech. Univ. Denmark', 'Thesis 32: Institution combines Dept and Tech. Univ.');
+assertCondition($titleThesis32['publisher-loc'] === 'Lyngby, Denmark', 'Thesis 32: Location Lyngby, Denmark');
+assertCondition(isset($urlThesis32['url']) && strpos($urlThesis32['url'], 'tud.ed/jensen/diss') !== false, 'Thesis 32: URL extracted from www.');
+$domThesis32 = new DOMDocument('1.0', 'UTF-8');
+$backThesis32 = $domThesis32->createElement('back');
+$domThesis32->appendChild($backThesis32);
+$managerThesis32 = new ReferencesManager($domThesis32, $backThesis32, [$refThesis32], 'ieee');
+$xmlThesis32 = $domThesis32->saveXML();
+assertCondition(strpos($xmlThesis32, '<institution>Dept. Elect. Eng., Tech. Univ. Denmark</institution>') !== false, 'Thesis 32 XML: institution tag');
+assertCondition(strpos($xmlThesis32, '<publisher-loc>Lyngby, Denmark</publisher-loc>') !== false, 'Thesis 32 XML: publisher-loc tag');
+assertCondition(strpos($xmlThesis32, '<ext-link ext-link-type="uri" xlink:href="http://www.tud.ed/jensen/diss">') !== false, 'Thesis 32 XML: ext-link tag normalized');
+
+// Ref 33: Thesis with Ph.D. thesis
+$refThesis33 = '[33] H. Bordaouin, “ Unmanned aerial vehicles in flight simulations,”Ph.D. thesis, Dept. Aerospace Eng., Rutgers Univ., New Brunswick, NJ, USA, 2021. [Online]. Available: https://its.not-a-real-thesis.pdf';
+$refObjThesis33 = new Reference($refThesis33, 'ieee');
+$titleThesis33 = $refObjThesis33->getTitle();
+assertCondition($refObjThesis33->getType() === 'thesis', 'Thesis 33: Type detected as thesis');
+assertCondition($titleThesis33['institution'] === 'Dept. Aerospace Eng., Rutgers Univ.', 'Thesis 33: Institution combines Dept and Rutgers Univ.');
+assertCondition($titleThesis33['publisher-loc'] === 'New Brunswick, NJ, USA', 'Thesis 33: Location isolated');
+$domThesis33 = new DOMDocument('1.0', 'UTF-8');
+$backThesis33 = $domThesis33->createElement('back');
+$domThesis33->appendChild($backThesis33);
+$managerThesis33 = new ReferencesManager($domThesis33, $backThesis33, [$refThesis33], 'ieee');
+$xmlThesis33 = $domThesis33->saveXML();
+assertCondition(strpos($xmlThesis33, '<institution>Dept. Aerospace Eng., Rutgers Univ.</institution>') !== false, 'Thesis 33 XML: institution tag');
+assertCondition(strpos($xmlThesis33, '<publisher-loc>New Brunswick, NJ, USA</publisher-loc>') !== false, 'Thesis 33 XML: publisher-loc tag');
+
+// Ref 34: Joint University School with abbreviation dot preserved in Sci.
+$refThesis34 = '[34] D. Schwartz, “Development of a computationally efficient full human body finite element model,” M.S. thesis, Virginia Tech – Wake Forest Univ. School of Biomed. Eng. Sci., Winston-Salem, NC, USA, 2015. [Online]. Available: https://wakespace.lib.wfu.edu/bitstream/handle/10339/57119/Schwartz_wfu_0248M_10697.pdf';
+$refObjThesis34 = new Reference($refThesis34, 'ieee');
+$titleThesis34 = $refObjThesis34->getTitle();
+assertCondition($refObjThesis34->getType() === 'thesis', 'Thesis 34: Type detected as thesis');
+assertCondition($titleThesis34['institution'] === 'Virginia Tech – Wake Forest Univ. School of Biomed. Eng. Sci.', 'Thesis 34: Institution preserves abbreviation dot in Sci.');
+assertCondition($titleThesis34['publisher-loc'] === 'Winston-Salem, NC, USA', 'Thesis 34: Location Winston-Salem, NC, USA');
+$domThesis34 = new DOMDocument('1.0', 'UTF-8');
+$backThesis34 = $domThesis34->createElement('back');
+$domThesis34->appendChild($backThesis34);
+$managerThesis34 = new ReferencesManager($domThesis34, $backThesis34, [$refThesis34], 'ieee');
+$xmlThesis34 = $domThesis34->saveXML();
+assertCondition(strpos($xmlThesis34, '<institution>Virginia Tech – Wake Forest Univ. School of Biomed. Eng. Sci.</institution>') !== false, 'Thesis 34 XML: institution tag preserves dot');
+assertCondition(strpos($xmlThesis34, '<publisher-loc>Winston-Salem, NC, USA</publisher-loc>') !== false, 'Thesis 34 XML: publisher-loc tag');
+
 echo "\n=========================================\n";
 echo "RESULTADO: $passed superadas, $failed fallidas.\n";
 echo "=========================================\n";

@@ -13,14 +13,14 @@ class IeeeUrlPatterns {
     public const DOI_REGEX = '#(?:doi:\s*|https?://(?:dx\.)?doi\.org/)(10\.\d{4,9}/[-._;()/:A-Za-z0-9]+)#i';
 
     /**
-     * Pattern matching IEEE online resource markers with available URL
+     * Pattern matching IEEE online resource markers with available URL (http, https, or www.)
      */
-    public const ONLINE_AVAILABLE_REGEX = '#\[(?:Online|En\s*l[ií]nea)\]\.?\s*(?:Available|Disponible)(?:\s*(?:at|en))?:?\s*(https?://[^\s,"\'<>]+)#iu';
+    public const ONLINE_AVAILABLE_REGEX = '#\[(?:Online|En\s*l[ií]nea)\]\.?\s*(?:Available|Disponible)(?:\s*(?:at|en))?:?\s*((?:https?://|www\.)[^\s,"\'<>]+)#iu';
 
     /**
-     * Pattern matching generic HTTP/HTTPS URLs
+     * Pattern matching generic HTTP/HTTPS or WWW URLs
      */
-    public const GENERIC_URL_REGEX = '#https?://[^\s,"\'<>]+#i';
+    public const GENERIC_URL_REGEX = '#(?:https?://|(?<=\s)www\.)[^\s,"\'<>]+#i';
 
     /**
      * Pattern matching online bracketed annotations for cleaning
@@ -30,5 +30,5 @@ class IeeeUrlPatterns {
     /**
      * Pattern matching trailing URL at the end of the citation string
      */
-    public const TRAILING_URL_REGEX = '#https?://[^\s,"\'<>]+[.,;]?\s*$#i';
+    public const TRAILING_URL_REGEX = '#(?:https?://|(?<=\s)www\.)[^\s,"\'<>]+[.,;]?\s*$#i';
 }

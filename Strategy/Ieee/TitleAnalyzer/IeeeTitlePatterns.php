@@ -30,8 +30,14 @@ class IeeeTitlePatterns {
      * Publication type detection keywords
      */
     public const TYPE_CONFERENCE_REGEX = '/\b(?:in\s+proc|proc|proceedings|conference|congreso|symposium|simposio|workshop|conf|presented\s+at|presentado\s+en|apresentado\s+em)(?:\.|\b)/iu';
-    public const TYPE_THESIS_REGEX = '/\b(?:ph\.?d\.?\s*(?:dissertation|thesis)|m\.?s\.?\s*thesis|master(?:\'s)?\s*thesis|tesis\s*(?:doctoral|de\s*maestr[ií]a|de\s*grado|de\s*licenciatura|fin\s*de\s*m[aá]ster)|trabajo\s*(?:fin\s*de\s*|de\s*fin\s*de\s*)(?:m[aá]ster|grado))\b/iu';
-    public const THESIS_DEGREE_REGEX = '/\b(Ph\.?D\.?\s*dissertation|Ph\.?D\.?\s*thesis|M\.?S\.?\s*thesis|Master(?:\'s)?\s*thesis|Tesis\s*(?:doctoral|de\s*maestr[ií]a|de\s*grado|de\s*licenciatura|fin\s*de\s*m[aá]ster)|Trabajo\s*(?:Fin\s*de\s*|de\s*Fin\s*de\s*)(?:M[aá]ster|Grado))\b/iu';
+    public const TYPE_THESIS_REGEX = '/\b(?:ph\.?d\.?\s*(?:dissertation|thesis)|m\.?s\.?\s*thesis|master(?:\'s)?\s*thesis|tesis\s*(?:doctoral|de\s*maestr[ií]a|de\s*grado|de\s*licenciatura|fin\s*de\s*m[aá]ster)|tese\s*(?:de\s*doutorado|de\s*mestrado)|th[eè]se\s+(?:de\s+doctor(?:at|al)(?:\s+d[\'’]?[eé]tat)?|d[\'’]?[eé]tat|de\s+master)|dissertation|trabajo\s*(?:fin\s*de\s*|de\s*fin\s*de\s*)(?:m[aá]ster|grado))\b/iu';
+    public const THESIS_DEGREE_REGEX = '/\b(Ph\.?D\.?\s*dissertation|Ph\.?D\.?\s*thesis|M\.?S\.?\s*thesis|Master(?:\'s)?\s*thesis|Tesis\s*(?:doctoral|de\s*maestr[ií]a|de\s*grado|de\s*licenciatura|fin\s*de\s*m[aá]ster)|Tese\s*(?:de\s*doutorado|de\s*mestrado)|Th[eè]se\s+(?:de\s+doctor(?:at|al)(?:\s+d[\'’]?[eé]tat)?|d[\'’]?[eé]tat|de\s+master)|Dissertation|Trabajo\s*(?:Fin\s*de\s*|de\s*Fin\s*de\s*)(?:M[aá]ster|Grado))\b/iu';
+    public const THESIS_REPORT_REGEX = '/\b(?:Tech\.?\s*Rep\.?|Technical\s*Report|Rep\.?)\s*#?([A-Za-z0-9_-]+)/iu';
+
+    /**
+     * Institutional keyword pattern for separating institutions from locations (English, Spanish, Portuguese)
+     */
+    public const INSTITUTIONAL_KEYWORD_REGEX = '/\b(?:univ(?:ersit[yeéad]|ersidade|ersites?|\.)?|dept(?:[o\.]|\.)?|depart(?:ment[s]?|amento[s]?)|fac(?:ult(?:y|ies|ad(?:es)?|ade[s]?|\.))?|sch(?:ool[s]?|\.)?|esc(?:uela[s]?|ola[s]?|\.)?|div(?:is(?:ion[s]?|i[oó]n(?:es)?|ão|\.))?|sect(?:ion[s]?|or(?:es)?|i[oó]n|\.)?|lab(?:orat(?:ory|ories|orio[s]?|ório[s]?|oire[s]?|\.))?|cent(?:er[s]?|re[s]?|ro[s]?|\.)?|inst(?:itut(?:e[s]?|ion[s]?|o[s]?|\.))?|college[s]?|col(?:egio[s]?|égio[s]?|\.)?|acad(?:em(?:y|ies|ia[s]?|ic)|\.)?|polytech(?:nic|\.)?|polit[eé]c(?:nic[ao]s?|\.)?|found(?:ation[s]?|aci[oó]n(?:es)?|aç[aã]o(?:es)?|\.)?|res(?:earch|\.)?|tech\b|radiation\s+lab)/iu';
     public const CHAPTER_INDICATOR = '/\b(?:in|en)\s+(?:e-book|book|livro|libro)\b/i';
 
     /**

@@ -56,7 +56,11 @@ class IeeeUrlAnalyzer {
      */
     public function extractUrl(string $text, ?string $doi = null): ?string {
         if (preg_match(IeeeUrlPatterns::ONLINE_AVAILABLE_REGEX, $text, $m)) {
-            return trim($m[1], " \t\n\r,.;");
+            $url = trim($m[1], " \t\n\r,.;");
+            if (stripos($url, 'www.') === 0) {
+                $url = 'http://' . $url;
+            }
+            return $url;
         }
 
         if (preg_match_all(IeeeUrlPatterns::GENERIC_URL_REGEX, $text, $matches)) {
@@ -65,6 +69,9 @@ class IeeeUrlAnalyzer {
                 // Avoid using doi.org as URL if already captured as DOI
                 if ($doi && (stripos($candidate, $doi) !== false || stripos($candidate, 'doi.org') !== false)) {
                     continue;
+                }
+                if (stripos($candidate, 'www.') === 0) {
+                    $candidate = 'http://' . $candidate;
                 }
                 return $candidate;
             }

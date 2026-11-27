@@ -28,7 +28,10 @@ class ThesisPrinter extends TitlePrinter implements EnrichmentInstitutionInterfa
 
     public function getInstitution(){
         $inst = $this->get('institution') ?: ($this->get('publisher-name') ?: ($this->get('publishername') ?: ''));
-        $inst = trim($inst, " \t\n\r,.;:[](){}<>-–—");
+        $inst = trim($inst, " \t\n\r,;:[](){}<>-–—");
+        if (str_ends_with($inst, '.') && !preg_match('/\b(?:[A-Za-z]{1,5}|[A-Z][a-z]{1,4})\.$/u', $inst)) {
+            $inst = rtrim($inst, '.');
+        }
         if (preg_match('/(?:dissertation|thesis|tesis|grado|m[aá]ster|no\s+publicada)/i', $inst) || strlen($inst) <= 1) {
             return '';
         }
