@@ -7,8 +7,15 @@
 
 require_once __DIR__ . '/IeeeTitlePatterns.php';
 require_once __DIR__ . '/../DateAnalyzer/IeeeDatePatterns.php';
+require_once __DIR__ . '/../AuthorAnalyzer/IeeeAuthorAnalyzer.php';
 
 class IeeeTitleAnalyzer {
+
+    private IeeeAuthorAnalyzer $authorAnalyzer;
+
+    public function __construct(?IeeeAuthorAnalyzer $authorAnalyzer = null) {
+        $this->authorAnalyzer = $authorAnalyzer ?? new IeeeAuthorAnalyzer();
+    }
 
     /**
      * Strips leading citation numbering prefix [X].
@@ -32,6 +39,7 @@ class IeeeTitleAnalyzer {
 
         if ($hasQuotes) {
             if (preg_match(IeeeTitlePatterns::CHAPTER_INDICATOR, $text) ||
+                preg_match(IeeeTitlePatterns::CHAPTER_EDITOR_REGEX, $text) ||
                 (preg_match('/^(?:in|en)\s+/i', $text) && preg_match(IeeeTitlePatterns::BOOK_PUBLISHER_REGEX, $text))) {
                 return 'chapter';
             }
@@ -102,7 +110,37 @@ class IeeeTitleAnalyzer {
 
         $publisher = '';
         $city = '';
-        if (preg_match(IeeeTitlePatterns::BOOK_PUBLISHER_REGEX, $containerText, $pm)) {
+        $chapterEditor = [];
+        $chapterSource = null;
+
+        if ($pubType === 'chapter') {
+            if (preg_match(IeeeTitlePatterns::CHAPTER_EDITOR_REGEX, $containerText, $cem, PREG_OFFSET_CAPTURE)) {
+                $chapterSource = trim($cem['source'][0]);
+                $rawEditor = trim($cem['editor'][0]);
+
+                $editorResult = $this->authorAnalyzer->analyze($rawEditor);
+                $authorsList = $editorResult['value']['authors'] ?? [];
+                $counter = 1;
+                foreach ($authorsList as $ed) {
+                    $chapterEditor['contributorname' . $counter] = $ed['nombres'];
+                    $chapterEditor['contributorsurname' . $counter] = $ed['apellido'];
+                    $counter++;
+                }
+
+                $afterEditor = substr($containerText, $cem[0][1] + strlen($cem[0][0]));
+                if (preg_match('/(?:^|[\.,])\s*([A-ZÁÉÍÓÚ][\p{L}\s\.,\-]+?)\s*:\s*([A-ZÁÉÍÓÚ][\p{L}0-9\s\.\-&]+?)(?:,\s*(?:19\d{2}|20\d{2})\b|\s*\.\s*$|$)/u', $afterEditor, $pm)) {
+                    $city = trim($pm[1]);
+                    $publisher = trim($pm[2]);
+                }
+            } else {
+                if (preg_match(IeeeTitlePatterns::BOOK_PUBLISHER_REGEX, $containerText, $pm, PREG_OFFSET_CAPTURE)) {
+                    $city = trim($pm[1][0]);
+                    $publisher = trim($pm[2][0]);
+                    $beforePub = substr($containerText, 0, $pm[0][1]);
+                    $chapterSource = $this->extractSourceFromContainer($beforePub);
+                }
+            }
+        } elseif (preg_match(IeeeTitlePatterns::BOOK_PUBLISHER_REGEX, $containerText, $pm)) {
             $city = trim($pm[1]);
             $publisher = trim($pm[2]);
         }
@@ -113,18 +151,6 @@ class IeeeTitleAnalyzer {
             $candidateLoc = trim($clm[1]);
             if (!preg_match('/\b(?:vol|no|pp|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)\b/i', $candidateLoc)) {
                 $confLoc = $candidateLoc;
-            }
-        }
-
-        // Chapter editors
-        $chapterEditor = [];
-        if ($pubType === 'chapter' && preg_match(IeeeTitlePatterns::CHAPTER_EDITOR_REGEX, $containerText, $cem)) {
-            $rawEditor = trim($cem['editor']);
-            if (preg_match('/^([A-Z]\.[\s[A-Z]\.]*)\s+([A-ZÁÉÍÓÚ][\p{L}\-\s]+)$/u', $rawEditor, $em)) {
-                $chapterEditor = [
-                    'contributorname1' => trim($em[1]),
-                    'contributorsurname1' => trim($em[2]),
-                ];
             }
         }
 
@@ -171,15 +197,16 @@ class IeeeTitleAnalyzer {
             $source = $this->extractWebSource($containerText);
         } else {
             // Extract container / source name: everything before volume, issue, pages, or year
-            $source = $this->extractSourceFromContainer($containerText);
-            if ($confLoc && strpos($source, $confLoc) !== false) {
-                $source = trim(str_replace($confLoc, '', $source), " \t\n\r,.");
-            }
-            if (!empty($chapterEditor) && preg_match(IeeeTitlePatterns::CHAPTER_EDITOR_REGEX, $containerText, $cem)) {
-                $source = trim($cem['source'], " \t\n\r,.");
-            }
-            if ($pubType === 'confproc') {
-                $source = $this->cleanConferenceName($source);
+            if ($pubType === 'chapter' && !empty($chapterSource)) {
+                $source = $chapterSource;
+            } else {
+                $source = $this->extractSourceFromContainer($containerText);
+                if ($confLoc && strpos($source, $confLoc) !== false) {
+                    $source = trim(str_replace($confLoc, '', $source), " \t\n\r,.");
+                }
+                if ($pubType === 'confproc') {
+                    $source = $this->cleanConferenceName($source);
+                }
             }
         }
 
@@ -376,6 +403,39 @@ class IeeeTitleAnalyzer {
         if (preg_match(IeeeTitlePatterns::EDITION_REGEX, $restText, $em)) {
             $edition = $em[0];
             $editionNum = $em[1];
+            $restText = preg_replace('/,\s*' . preg_quote($edition, '/') . '/i', '', $restText);
+        }
+
+        // Translators in books (e.g. trans. James Grieve)
+        $translators = [];
+        if (preg_match(IeeeTitlePatterns::TRANSLATOR_REGEX, $restText, $tm, PREG_OFFSET_CAPTURE)) {
+            $rawTranslator = trim($tm[1][0]);
+            $transResult = $this->authorAnalyzer->analyze($rawTranslator);
+            $transList = $transResult['value']['authors'] ?? [];
+            $tCount = 1;
+            foreach ($transList as $trans) {
+                $translators['translatorname' . $tCount] = $trans['nombres'];
+                $translators['translatorsurname' . $tCount] = $trans['apellido'];
+                $tCount++;
+            }
+            $restText = substr($restText, 0, $tm[0][1]) . substr($restText, $tm[0][1] + strlen($tm[0][0]));
+        }
+
+        // Secondary editors in books (e.g. edited by John Smith or J. Smith, Ed.)
+        $secondaryEditors = [];
+        if (preg_match(IeeeTitlePatterns::BOOK_SECONDARY_EDITOR_REGEX, $restText, $sem, PREG_OFFSET_CAPTURE)) {
+            $rawSecEditor = trim(!empty($sem[1][0]) ? $sem[1][0] : ($sem[2][0] ?? ''));
+            if (!empty($rawSecEditor)) {
+                $secEdResult = $this->authorAnalyzer->analyze($rawSecEditor);
+                $secEdList = $secEdResult['value']['authors'] ?? [];
+                $eCount = 1;
+                foreach ($secEdList as $secEd) {
+                    $secondaryEditors['contributorname' . $eCount] = $secEd['nombres'];
+                    $secondaryEditors['contributorsurname' . $eCount] = $secEd['apellido'];
+                    $eCount++;
+                }
+            }
+            $restText = substr($restText, 0, $sem[0][1]) . substr($restText, $sem[0][1] + strlen($sem[0][0]));
         }
 
         $publisher = '';
@@ -388,12 +448,9 @@ class IeeeTitleAnalyzer {
         }
 
         $rawTitle = substr($restText, 0, $titleEnd);
-        if ($edition) {
-            $rawTitle = preg_replace('/,\s*' . preg_quote($edition, '/') . '/i', '', $rawTitle);
-        }
         $cleanTitle = trim($rawTitle, " \t\n\r,.");
 
-        return [
+        $bookResult = [
             'title' => $cleanTitle,
             'titulo' => $cleanTitle,
             'source' => $cleanTitle,
@@ -412,5 +469,14 @@ class IeeeTitleAnalyzer {
             'fpage' => '',
             'lpage' => '',
         ];
+
+        if (!empty($translators)) {
+            $bookResult = array_merge($bookResult, $translators);
+        }
+        if (!empty($secondaryEditors)) {
+            $bookResult = array_merge($bookResult, $secondaryEditors);
+        }
+
+        return $bookResult;
     }
 }

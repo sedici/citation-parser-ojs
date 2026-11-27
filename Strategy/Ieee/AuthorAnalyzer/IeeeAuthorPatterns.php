@@ -15,7 +15,12 @@ class IeeeAuthorPatterns {
     /**
      * Pattern normalizing author list conjunctions (and, y, e, &) to commas
      */
-    public const CONJUNCTIONS_REGEX = '/\s*(?:,\s*)?(?:and|y|e|&)\s+/iu';
+    public const CONJUNCTIONS_REGEX = '/\s*(?:,\s*)?\b(?:and|y|e)\b\s+|\s*&\s+/iu';
+
+    /**
+     * Pattern matching editor role suffixes (e.g. ", Eds.", " Eds", " (Ed.)")
+     */
+    public const EDITORS_SUFFIX_REGEX = '/(?:,\s*|\s+)(?:Eds?|Coords?|Comps?|\((?:Eds?|Coords?|Comps?)\))\.?$/iu';
 
     /**
      * Pattern matching 'et al.' suffix

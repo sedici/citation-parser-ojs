@@ -37,7 +37,7 @@ class IeeeTitlePatterns {
     /**
      * Publisher & City in books: "City, Country: Publisher, Year"
      */
-    public const BOOK_PUBLISHER_REGEX = '/(?:\.|\,)\s*([A-ZÁÉÍÓÚ][\p{L}\s\.,\-]+?)\s*:\s*([A-ZÁÉÍÓÚ][\p{L}0-9\s\.\-&]+?)(?:,\s*(?:19\d{2}|20\d{2})|\.|$)/u';
+    public const BOOK_PUBLISHER_REGEX = '/(?:\.|\,)\s*([A-ZÁÉÍÓÚ][\p{L}\s\.,\-]+?)\s*:\s*([A-ZÁÉÍÓÚ][\p{L}0-9\s\.\-&]+?)(?:,\s*(?:19\d{2}|20\d{2})\b|\s*\.\s*$|$)/u';
 
     /**
      * Conference location pattern: ", City, State, Country, Year" or ", City, Country, Year"
@@ -45,9 +45,19 @@ class IeeeTitlePatterns {
     public const CONF_LOC_REGEX = '/,\s*([A-ZÁÉÍÓÚ][a-zA-ZáéíóúÁÉÍÓÚ\s\.\-]+(?:,\s*[A-Z]{2})?(?:,\s*[A-ZÁÉÍÓÚ][a-zA-ZáéíóúÁÉÍÓÚ\s]+)?),\s*(?:19\d{2}|20\d{2})/u';
 
     /**
-     * Editor in book chapter: "in Title, Name Surname, Ed."
+     * Editor in book chapter: "in Title, Name Surname, Ed." or multiple editors
      */
-    public const CHAPTER_EDITOR_REGEX = '/(?:in|en)\s+(?P<source>.+?),\s*(?P<editor>[A-Z]\.[\s\p{L}\.\-]+?)\s*,\s*(?:Ed\.|Eds\.|Coord\.|Coords\.)/iu';
+    public const CHAPTER_EDITOR_REGEX = '/(?:in|en)\s+(?P<source>.+?),\s*(?P<editor>[A-ZÁÉÍÓÚ]\.[\s\p{L}\.\-\&\,]+?)\s*,\s*(?:Eds?|Coords?|Comps?)\.?,?\s*/iu';
+
+    /**
+     * Translator in books: "trans. James Grieve", "trad. Juan Pérez", etc.
+     */
+    public const TRANSLATOR_REGEX = '/(?:,\s*|\s+)(?:trans\.|trad\.|translated\s+by|traducci[oó]n\s+de|traduzido\s+por)\s+([A-ZÁÉÍÓÚ][\p{L}\.\-\&\,\s]+?)(?<!\b[A-ZÁÉÍÓÚ])(?=\.|\,|$)/iu';
+
+    /**
+     * Secondary editor in books: "edited by John Smith", "J. Smith, Ed.", etc.
+     */
+    public const BOOK_SECONDARY_EDITOR_REGEX = '/(?:,\s*|\s+)(?:(?:edited\s+by|ed\.\s*by|editado\s+por)\s+([A-ZÁÉÍÓÚ][\p{L}\.\-\&\,\s]+?)|([A-ZÁÉÍÓÚ]\.[\s\p{L}\.\-\&\,]+?)\s*,\s*(?:Eds?|Coords?|Comps?)\.?)(?<!\b[A-ZÁÉÍÓÚ])(?=\.|\,|$)/iu';
 
     /**
      * Web page access date: "Accessed: Feb. 1, 2009" or "Accedido: 10 de marzo de 2021"

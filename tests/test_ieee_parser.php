@@ -307,6 +307,156 @@ $xmlCacic = $domCacic->saveXML();
 assertCondition(strpos($xmlCacic, '<conf-name>XXII Congreso Argentino de Ciencias de la Computación (CACIC 2016)</conf-name>') !== false, 'CACIC 2016 XML: Clean conf-name tag generated');
 assertCondition(strpos($xmlCacic, '<source>') === false, 'CACIC 2016 XML: No redundant source tag generated');
 
+// --- 12. Book & Chapter Editors, Translators, and Publishers ---
+echo "\n--- 12. Book & Chapter Editors, Translators, and Publishers ---\n";
+
+// Ref 12: Chapter without editor
+$ref12 = '[12] A. Histace, “Image restoration—Recent advances and applications,” in Super-Resolution Restoration and Image Reconstruction for Passive Millimeter Wave Imaging. Rijeka, Croatia: InTech, 2012, pp. 25–45.';
+$refObj12 = new Reference($ref12, 'ieee');
+$title12 = $refObj12->getTitle();
+$authors12 = $refObj12->getAuthor()['authors'] ?? [];
+assertCondition($refObj12->getType() === 'chapter', 'Ref 12: Type detected as chapter');
+assertCondition(count($authors12) === 1 && $authors12[0]['apellido'] === 'Histace', 'Ref 12: Author A. Histace');
+assertCondition($title12['title'] === 'Image restoration—Recent advances and applications', 'Ref 12: Chapter title extracted');
+assertCondition($title12['source'] === 'Super-Resolution Restoration and Image Reconstruction for Passive Millimeter Wave Imaging', 'Ref 12: Source book title cleanly isolated without publisher');
+assertCondition($title12['publisher-loc'] === 'Rijeka, Croatia', 'Ref 12: Publisher loc is Rijeka, Croatia');
+assertCondition($title12['editorial'] === 'InTech', 'Ref 12: Publisher name is InTech');
+assertCondition($title12['fpage'] === '25' && $title12['lpage'] === '45', 'Ref 12: Pages 25-45');
+
+$dom12 = new DOMDocument('1.0', 'UTF-8');
+$back12 = $dom12->createElement('back');
+$dom12->appendChild($back12);
+$manager12 = new ReferencesManager($dom12, $back12, [$ref12], 'ieee');
+$xml12 = $dom12->saveXML();
+assertCondition(strpos($xml12, '<element-citation publication-type="chapter">') !== false, 'Ref 12 XML: publication-type="chapter"');
+assertCondition(strpos($xml12, '<chapter-title>Image restoration—Recent advances and applications</chapter-title>') !== false, 'Ref 12 XML: chapter-title tag');
+assertCondition(strpos($xml12, '<publisher-loc>Rijeka, Croatia</publisher-loc>') !== false, 'Ref 12 XML: publisher-loc tag');
+assertCondition(strpos($xml12, '<publisher-name>InTech</publisher-name>') !== false, 'Ref 12 XML: publisher-name tag');
+
+// Ref 13: Book with primary editors
+$ref13 = '[13] M. Abramowitz and I. A. Stegun, Eds., Handbook of Mathematical Functions (Applied Mathematics Series 55). Washington, DC: NBS, 1964.';
+$refObj13 = new Reference($ref13, 'ieee');
+$title13 = $refObj13->getTitle();
+$authors13 = $refObj13->getAuthor()['authors'] ?? [];
+assertCondition($refObj13->getType() === 'book', 'Ref 13: Type detected as book');
+assertCondition($refObj13->getAuthorType() === 'editor', 'Ref 13: AuthorType detected as editor');
+assertCondition(count($authors13) === 2, 'Ref 13: 2 editors detected');
+assertCondition($authors13[0]['apellido'] === 'Abramowitz' && $authors13[0]['role'] === 'editor', 'Ref 13: Editor 1 Abramowitz with role editor');
+assertCondition($authors13[1]['apellido'] === 'Stegun' && $authors13[1]['role'] === 'editor', 'Ref 13: Editor 2 Stegun with role editor');
+assertCondition($title13['title'] === 'Handbook of Mathematical Functions (Applied Mathematics Series 55)', 'Ref 13: Clean book title without Eds.');
+assertCondition($title13['publisher-loc'] === 'Washington, DC', 'Ref 13: Publisher loc Washington, DC');
+assertCondition($title13['editorial'] === 'NBS', 'Ref 13: Publisher name NBS');
+
+$dom13 = new DOMDocument('1.0', 'UTF-8');
+$back13 = $dom13->createElement('back');
+$dom13->appendChild($back13);
+$manager13 = new ReferencesManager($dom13, $back13, [$ref13], 'ieee');
+$xml13 = $dom13->saveXML();
+assertCondition(strpos($xml13, '<element-citation publication-type="book">') !== false, 'Ref 13 XML: publication-type="book"');
+assertCondition(strpos($xml13, '<person-group person-group-type="editor">') !== false, 'Ref 13 XML: person-group-type="editor"');
+assertCondition(strpos($xml13, '<surname>Abramowitz</surname>') !== false, 'Ref 13 XML: surname Abramowitz');
+assertCondition(strpos($xml13, '<surname>Stegun</surname>') !== false, 'Ref 13 XML: surname Stegun');
+
+// Ref 14: Book with primary editors, Kurland (no truncation) and Univ. of Chicago Press
+$ref14 = '[14] P. B. Kurland and R. Lerner, Eds., The Founders’ Constitution. Chicago: Univ. of Chicago Press, 1987.';
+$refObj14 = new Reference($ref14, 'ieee');
+$title14 = $refObj14->getTitle();
+$authors14 = $refObj14->getAuthor()['authors'] ?? [];
+assertCondition($refObj14->getType() === 'book', 'Ref 14: Type detected as book');
+assertCondition(count($authors14) === 2, 'Ref 14: 2 editors detected');
+assertCondition($authors14[0]['apellido'] === 'Kurland', 'Ref 14: Surname Kurland is not truncated to Kurl');
+assertCondition($authors14[1]['apellido'] === 'Lerner', 'Ref 14: Surname Lerner');
+assertCondition($title14['title'] === 'The Founders’ Constitution', 'Ref 14: Clean book title without Eds.');
+assertCondition($title14['publisher-loc'] === 'Chicago', 'Ref 14: City Chicago');
+assertCondition($title14['editorial'] === 'Univ. of Chicago Press', 'Ref 14: Publisher Univ. of Chicago Press is not truncated to Univ');
+
+$dom14 = new DOMDocument('1.0', 'UTF-8');
+$back14 = $dom14->createElement('back');
+$dom14->appendChild($back14);
+$manager14 = new ReferencesManager($dom14, $back14, [$ref14], 'ieee');
+$xml14 = $dom14->saveXML();
+assertCondition(strpos($xml14, '<person-group person-group-type="editor">') !== false, 'Ref 14 XML: person-group-type="editor"');
+assertCondition(strpos($xml14, '<surname>Kurland</surname>') !== false, 'Ref 14 XML: surname Kurland');
+assertCondition(strpos($xml14, '<publisher-name>Univ. of Chicago Press</publisher-name>') !== false, 'Ref 14 XML: publisher Univ. of Chicago Press');
+
+// Ref 15: Book with translator
+$ref15 = '[15] J.-L. Dessalles, Why We Talk: The Evolutionary Origins of Language, trans. James Grieve. Oxford: Oxford Univ. Press, 2007.';
+$refObj15 = new Reference($ref15, 'ieee');
+$title15 = $refObj15->getTitle();
+$authors15 = $refObj15->getAuthor()['authors'] ?? [];
+assertCondition($refObj15->getType() === 'book', 'Ref 15: Type detected as book');
+assertCondition(count($authors15) === 1 && $authors15[0]['apellido'] === 'Dessalles', 'Ref 15: Author Dessalles');
+assertCondition($title15['title'] === 'Why We Talk: The Evolutionary Origins of Language', 'Ref 15: Clean title without translator');
+assertCondition(($title15['translatorname1'] ?? '') === 'James' && ($title15['translatorsurname1'] ?? '') === 'Grieve', 'Ref 15: Translator James Grieve');
+assertCondition($title15['publisher-loc'] === 'Oxford', 'Ref 15: Publisher loc Oxford');
+assertCondition($title15['editorial'] === 'Oxford Univ. Press', 'Ref 15: Publisher Oxford Univ. Press not truncated');
+
+$dom15 = new DOMDocument('1.0', 'UTF-8');
+$back15 = $dom15->createElement('back');
+$dom15->appendChild($back15);
+$manager15 = new ReferencesManager($dom15, $back15, [$ref15], 'ieee');
+$xml15 = $dom15->saveXML();
+assertCondition(strpos($xml15, '<person-group person-group-type="author">') !== false, 'Ref 15 XML: person-group-type="author" for Dessalles');
+assertCondition(strpos($xml15, '<person-group person-group-type="translator">') !== false, 'Ref 15 XML: person-group-type="translator" generated');
+assertCondition(strpos($xml15, '<surname>Grieve</surname>') !== false, 'Ref 15 XML: translator surname Grieve');
+assertCondition(strpos($xml15, '<given-names>James</given-names>') !== false, 'Ref 15 XML: translator given-names James');
+assertCondition(strpos($xml15, '<publisher-name>Oxford Univ. Press</publisher-name>') !== false, 'Ref 15 XML: publisher Oxford Univ. Press');
+
+// Ref 16: Chapter with single editor
+$ref16 = '[16] A. Histace, “Image restoration—Recent advances and applications,” in Super-Resolution Restoration and Image Reconstruction for Passive Millimeter Wave Imaging, A. Histace, Ed. Rijeka, Croatia: InTech, 2012, pp. 25–45.';
+$refObj16 = new Reference($ref16, 'ieee');
+$title16 = $refObj16->getTitle();
+$authors16 = $refObj16->getAuthor()['authors'] ?? [];
+assertCondition($refObj16->getType() === 'chapter', 'Ref 16: Type detected as chapter');
+assertCondition(count($authors16) === 1 && $authors16[0]['apellido'] === 'Histace', 'Ref 16: Author Histace');
+assertCondition($title16['title'] === 'Image restoration—Recent advances and applications', 'Ref 16: Chapter title');
+assertCondition($title16['source'] === 'Super-Resolution Restoration and Image Reconstruction for Passive Millimeter Wave Imaging', 'Ref 16: Clean container book title');
+assertCondition(($title16['contributorname1'] ?? '') === 'A.' && ($title16['contributorsurname1'] ?? '') === 'Histace', 'Ref 16: Editor A. Histace');
+assertCondition($title16['publisher-loc'] === 'Rijeka, Croatia', 'Ref 16: Publisher loc Rijeka, Croatia');
+assertCondition($title16['editorial'] === 'InTech', 'Ref 16: Publisher InTech');
+
+$dom16 = new DOMDocument('1.0', 'UTF-8');
+$back16 = $dom16->createElement('back');
+$dom16->appendChild($back16);
+$manager16 = new ReferencesManager($dom16, $back16, [$ref16], 'ieee');
+$xml16 = $dom16->saveXML();
+assertCondition(strpos($xml16, '<person-group person-group-type="author">') !== false, 'Ref 16 XML: author person-group');
+assertCondition(strpos($xml16, '<person-group person-group-type="editor">') !== false, 'Ref 16 XML: editor person-group');
+assertCondition(strpos($xml16, '<publisher-loc>Rijeka, Croatia</publisher-loc>') !== false, 'Ref 16 XML: publisher-loc Rijeka, Croatia');
+assertCondition(strpos($xml16, '<publisher-name>InTech</publisher-name>') !== false, 'Ref 16 XML: publisher-name InTech');
+
+// Ref 17: Chapter with multiple editors & subtitle
+$ref17 = '[17] E. Zureik and M. Salter, “Global surveillance for the war on terror,” in Global Surveillance and Policing: Borders, Security, Identity, E. Zureik and M. Salter, Eds. Cullompton: Willan, 2005, pp. 20–42.';
+$refObj17 = new Reference($ref17, 'ieee');
+$title17 = $refObj17->getTitle();
+$authors17 = $refObj17->getAuthor()['authors'] ?? [];
+assertCondition($refObj17->getType() === 'chapter', 'Ref 17: Type detected as chapter');
+assertCondition(count($authors17) === 2, 'Ref 17: 2 authors');
+assertCondition($title17['source'] === 'Global Surveillance and Policing: Borders, Security, Identity', 'Ref 17: Container source includes subtitle without publisher-loc corruption');
+assertCondition(($title17['contributorsurname1'] ?? '') === 'Zureik' && ($title17['contributorsurname2'] ?? '') === 'Salter', 'Ref 17: 2 editors Zureik and Salter');
+assertCondition($title17['publisher-loc'] === 'Cullompton', 'Ref 17: Publisher loc Cullompton');
+assertCondition($title17['editorial'] === 'Willan', 'Ref 17: Publisher name Willan');
+
+$dom17 = new DOMDocument('1.0', 'UTF-8');
+$back17 = $dom17->createElement('back');
+$dom17->appendChild($back17);
+$manager17 = new ReferencesManager($dom17, $back17, [$ref17], 'ieee');
+$xml17 = $dom17->saveXML();
+assertCondition(strpos($xml17, '<person-group person-group-type="author">') !== false, 'Ref 17 XML: author person-group');
+assertCondition(strpos($xml17, '<person-group person-group-type="editor">') !== false, 'Ref 17 XML: editor person-group');
+assertCondition(strpos($xml17, '<surname>Zureik</surname>') !== false, 'Ref 17 XML: editor surname Zureik');
+assertCondition(strpos($xml17, '<surname>Salter</surname>') !== false, 'Ref 17 XML: editor surname Salter');
+assertCondition(strpos($xml17, '<publisher-loc>Cullompton</publisher-loc>') !== false, 'Ref 17 XML: publisher-loc Cullompton');
+assertCondition(strpos($xml17, '<publisher-name>Willan</publisher-name>') !== false, 'Ref 17 XML: publisher-name Willan');
+
+// Ref 18: Book with primary editors (no series)
+$ref18 = '[18] M. Abramowitz and I. A. Stegun, Eds., Handbook of Mathematical Functions. Washington, DC: NBS, 1964.';
+$refObj18 = new Reference($ref18, 'ieee');
+$title18 = $refObj18->getTitle();
+assertCondition($refObj18->getType() === 'book', 'Ref 18: Type detected as book');
+assertCondition($title18['title'] === 'Handbook of Mathematical Functions', 'Ref 18: Clean title');
+assertCondition($refObj18->getAuthorType() === 'editor', 'Ref 18: AuthorType is editor');
+
 echo "\n=========================================\n";
 echo "RESULTADO: $passed superadas, $failed fallidas.\n";
 echo "=========================================\n";

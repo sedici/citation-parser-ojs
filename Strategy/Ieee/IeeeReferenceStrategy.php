@@ -82,9 +82,31 @@ class IeeeReferenceStrategy implements ReferenceStrategyInterface {
                 $restText = $m[2];
             }
 
+            // Check if authors have Eds./Ed. prefix in restText or suffix in authorsText
+            $isEditor = false;
+            if (preg_match('/^(?:Eds?|Coords?|Comps?|\((?:Eds?|Coords?|Comps?)\))\.?,?\s*(.+)$/iu', $restText, $em)) {
+                $isEditor = true;
+                $restText = $em[1];
+            }
+            if (preg_match(IeeeAuthorPatterns::EDITORS_SUFFIX_REGEX, $authorsText)) {
+                $isEditor = true;
+                $authorsText = preg_replace(IeeeAuthorPatterns::EDITORS_SUFFIX_REGEX, '', $authorsText);
+            }
+
             $authorResult = $this->authorAnalyzer->analyze($authorsText);
             $authors = $authorResult['value'];
             $authorType = $authorResult['expression'];
+
+            if ($isEditor) {
+                $authorType = 'editor';
+                $authors['role'] = 'editor';
+                if (!empty($authors['authors'])) {
+                    foreach ($authors['authors'] as &$auth) {
+                        $auth['role'] = 'editor';
+                    }
+                    unset($auth);
+                }
+            }
 
             $titleData = $this->titleAnalyzer->parseUnquotedContent($restText, $pubType);
         }

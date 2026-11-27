@@ -29,7 +29,13 @@ class AuthorPrinter extends GenericPrinter {
         // Manejar autores si existen
         if (isset($this->reference['authors'])) {
             $authorElement = $this->dom->createElement('person-group');
-            $authorElement->setAttribute('person-group-type','author');
+            $personGroupType = 'author';
+            if ((isset($this->reference['role']) && $this->reference['role'] === 'editor') ||
+                (isset($this->reference['authorType']) && $this->reference['authorType'] === 'editor') ||
+                (!empty($this->reference['authors']) && isset($this->reference['authors'][0]['role']) && $this->reference['authors'][0]['role'] === 'editor')) {
+                $personGroupType = 'editor';
+            }
+            $authorElement->setAttribute('person-group-type', $personGroupType);
             $elements[] = $authorElement;
 
             $authores = $this->reference['authors'] ?? [];
