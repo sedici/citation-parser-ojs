@@ -35,7 +35,12 @@ class IeeeAuthorPatterns {
         'departamento', 'ministerio', 'ministry', 'secretar[ií]a', 'comisi[oó]n',
         'corporation', 'corp', 'inc', 'association', 'asociaci[oó]n', 'ieee',
         'astm', 'ansi', 'iso', 'unesco', 'who', 'oas', 'center', 'centre',
-        'grupo', 'group', 'diretrizes', 'decreto', 'lei nº'
+        'grupo', 'group', 'diretrizes', 'decreto', 'lei nº',
+        'organization', 'organisation', 'organizaci[oó]n', 'organizaç[aã]o',
+        'government', 'gobierno', 'governo', 'agency', 'agencia', 'agência',
+        'foundation', 'fundaci[oó]n', 'fundaç[aã]o', 'banco', 'bank',
+        'committee', 'comit[eé]', 'council', 'consejo', 'conselho',
+        'society', 'sociedad', 'sociedade'
     ];
 
     public static function getInstitutionPattern(): string {

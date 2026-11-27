@@ -113,9 +113,28 @@ class IeeeTitleAnalyzer {
         $chapterEditor = [];
         $chapterSource = null;
 
+        $edition = '';
+        $editionNum = '';
+        if (preg_match(IeeeTitlePatterns::EDITION_REGEX, $containerText, $em)) {
+            $edition = $em[0];
+            $editionNum = $em[1];
+        }
+
+        $chapterTranslators = [];
+        if (preg_match(IeeeTitlePatterns::TRANSLATOR_REGEX, $containerText, $ctm)) {
+            $rawTrans = trim($ctm[1]);
+            $transRes = $this->authorAnalyzer->analyze($rawTrans);
+            $tCount = 1;
+            foreach ($transRes['value']['authors'] ?? [] as $t) {
+                $chapterTranslators['translatorname' . $tCount] = $t['nombres'];
+                $chapterTranslators['translatorsurname' . $tCount] = $t['apellido'];
+                $tCount++;
+            }
+        }
+
         if ($pubType === 'chapter') {
             if (preg_match(IeeeTitlePatterns::CHAPTER_EDITOR_REGEX, $containerText, $cem, PREG_OFFSET_CAPTURE)) {
-                $chapterSource = trim($cem['source'][0]);
+                $chapterSource = $this->extractSourceFromContainer(trim($cem['source'][0]));
                 $rawEditor = trim($cem['editor'][0]);
 
                 $editorResult = $this->authorAnalyzer->analyze($rawEditor);
@@ -231,7 +250,10 @@ class IeeeTitleAnalyzer {
             'volume' => $volume,
             'nedicio' => $issue,
             'issue' => $issue,
-            'nedition' => '',
+            'nedition' => $editionNum,
+            'nedicion' => $editionNum,
+            'edicion' => $edition,
+            'edition' => $edition,
             'editorial' => $publisher,
             'publisher-loc' => $loc,
             'publisherloc' => $loc,
@@ -246,6 +268,10 @@ class IeeeTitleAnalyzer {
 
         if (!empty($chapterEditor)) {
             $result = array_merge($result, $chapterEditor);
+        }
+
+        if (!empty($chapterTranslators)) {
+            $result = array_merge($result, $chapterTranslators);
         }
 
         return $result;
@@ -406,6 +432,22 @@ class IeeeTitleAnalyzer {
             $restText = preg_replace('/,\s*' . preg_quote($edition, '/') . '/i', '', $restText);
         }
 
+        $volume = '';
+        if (preg_match(IeeeTitlePatterns::VOLUME_REGEX, $restText, $vm)) {
+            $volume = $vm[1];
+            $restText = preg_replace('/,\s*' . preg_quote($vm[0], '/') . '/i', '', $restText);
+        }
+
+        $fpage = '';
+        $lpage = '';
+        $pages = '';
+        if (preg_match(IeeeTitlePatterns::PAGES_REGEX, $restText, $pm2)) {
+            $fpage = $pm2[1];
+            $lpage = isset($pm2[2]) && !empty($pm2[2]) ? $pm2[2] : $pm2[1];
+            $pages = $fpage . (!empty($pm2[2]) ? '-' . $pm2[2] : '');
+            $restText = preg_replace('/,\s*' . preg_quote($pm2[0], '/') . '/i', '', $restText);
+        }
+
         // Translators in books (e.g. trans. James Grieve)
         $translators = [];
         if (preg_match(IeeeTitlePatterns::TRANSLATOR_REGEX, $restText, $tm, PREG_OFFSET_CAPTURE)) {
@@ -458,16 +500,18 @@ class IeeeTitleAnalyzer {
             'publisher-name' => $publisher,
             'publishername' => $publisher,
             'edicion' => $edition,
+            'edition' => $edition,
             'nedicion' => $editionNum,
+            'nedition' => $editionNum,
             'publisher-loc' => $city,
             'publisherloc' => $city,
-            'volumen' => '',
-            'volume' => '',
-            'paginas' => '',
-            'pages' => '',
-            'page-range' => '',
-            'fpage' => '',
-            'lpage' => '',
+            'volumen' => $volume,
+            'volume' => $volume,
+            'paginas' => $pages,
+            'pages' => $pages,
+            'page-range' => $pages,
+            'fpage' => $fpage,
+            'lpage' => $lpage,
         ];
 
         if (!empty($translators)) {

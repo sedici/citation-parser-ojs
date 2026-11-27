@@ -457,6 +457,55 @@ assertCondition($refObj18->getType() === 'book', 'Ref 18: Type detected as book'
 assertCondition($title18['title'] === 'Handbook of Mathematical Functions', 'Ref 18: Clean title');
 assertCondition($refObj18->getAuthorType() === 'editor', 'Ref 18: AuthorType is editor');
 
+// Ref 22: Book with Volume & Edition
+$ref22 = '[22] D. E. Knuth, The Art of Computer Programming, vol. 1, 3rd ed. Reading, MA: Addison-Wesley, 1997.';
+$refObj22 = new Reference($ref22, 'ieee');
+$title22 = $refObj22->getTitle();
+assertCondition($refObj22->getType() === 'book', 'Ref 22: Detected as book');
+assertCondition($title22['title'] === 'The Art of Computer Programming', 'Ref 22: Clean title without volume');
+assertCondition($title22['volumen'] === '1', 'Ref 22: Volume 1 extracted');
+assertCondition($title22['nedicion'] === '3', 'Ref 22: Edition 3 extracted');
+$dom22 = new DOMDocument('1.0', 'UTF-8');
+$back22 = $dom22->createElement('back');
+$dom22->appendChild($back22);
+$manager22 = new ReferencesManager($dom22, $back22, [$ref22], 'ieee');
+$xml22 = $dom22->saveXML();
+assertCondition(strpos($xml22, '<volume>1</volume>') !== false, 'Ref 22 XML: Has volume tag');
+assertCondition(strpos($xml22, '<edition>3</edition>') !== false, 'Ref 22 XML: Has edition tag');
+
+// Ref 23: Chapter with Edition, Volume and Editor
+$ref23 = '[23] G. O. Young, “Synthetic structure of industrial plastics,” in Plastics, 2nd ed., vol. 3, J. Peters, Ed. New York: McGraw-Hill, 1964, pp. 15–64.';
+$refObj23 = new Reference($ref23, 'ieee');
+$title23 = $refObj23->getTitle();
+assertCondition($refObj23->getType() === 'chapter', 'Ref 23: Detected as chapter');
+assertCondition($title23['source'] === 'Plastics', 'Ref 23: Clean source without edition or volume');
+assertCondition($title23['nedicion'] === '2', 'Ref 23: Edition 2 extracted');
+assertCondition($title23['volumen'] === '3', 'Ref 23: Volume 3 extracted');
+$dom23 = new DOMDocument('1.0', 'UTF-8');
+$back23 = $dom23->createElement('back');
+$dom23->appendChild($back23);
+$manager23 = new ReferencesManager($dom23, $back23, [$ref23], 'ieee');
+$xml23 = $dom23->saveXML();
+assertCondition(strpos($xml23, '<source>Plastics</source>') !== false, 'Ref 23 XML: Clean source tag');
+assertCondition(strpos($xml23, '<edition>2</edition>') !== false, 'Ref 23 XML: Edition tag in chapter');
+assertCondition(strpos($xml23, '<volume>3</volume>') !== false, 'Ref 23 XML: Volume tag in chapter');
+
+// Ref 24: Unquoted Book with Institutional Author
+$ref24 = '[24] World Health Organization, Guidelines on Physical Activity and Sedentary Behaviour. Geneva: World Health Organization, 2020.';
+$refObj24 = new Reference($ref24, 'ieee');
+$title24 = $refObj24->getTitle();
+$authors24 = $refObj24->getAuthor();
+assertCondition($refObj24->getType() === 'book', 'Ref 24: Detected as book');
+assertCondition($refObj24->getAuthorType() === 'collab', 'Ref 24: AuthorType is collab');
+assertCondition(($authors24['institution'] ?? '') === 'World Health Organization', 'Ref 24: Institution is WHO');
+assertCondition($title24['title'] === 'Guidelines on Physical Activity and Sedentary Behaviour', 'Ref 24: Clean book title');
+$dom24 = new DOMDocument('1.0', 'UTF-8');
+$back24 = $dom24->createElement('back');
+$dom24->appendChild($back24);
+$manager24 = new ReferencesManager($dom24, $back24, [$ref24], 'ieee');
+$xml24 = $dom24->saveXML();
+assertCondition(strpos($xml24, '<collab><named-content content-type="name">World Health Organization</named-content></collab>') !== false, 'Ref 24 XML: Institutional collab tag');
+
 echo "\n=========================================\n";
 echo "RESULTADO: $passed superadas, $failed fallidas.\n";
 echo "=========================================\n";

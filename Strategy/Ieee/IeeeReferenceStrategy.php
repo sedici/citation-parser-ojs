@@ -80,6 +80,9 @@ class IeeeReferenceStrategy implements ReferenceStrategyInterface {
             } elseif (preg_match('/^([A-ZÁÉÍÓÚ]\.[\s\-–]*[\p{L}\s\.\-]+?),\s*([A-ZÁÉÍÓÚ].+)$/u', $cleanText, $m)) {
                 $authorsText = trim($m[1], " \t\n\r,.");
                 $restText = $m[2];
+            } elseif (preg_match('/^([^,]+),\s*([A-ZÁÉÍÓÚ].+)$/u', $cleanText, $m) && preg_match(IeeeAuthorPatterns::getInstitutionPattern(), $m[1])) {
+                $authorsText = trim($m[1], " \t\n\r,.");
+                $restText = $m[2];
             }
 
             // Check if authors have Eds./Ed. prefix in restText or suffix in authorsText

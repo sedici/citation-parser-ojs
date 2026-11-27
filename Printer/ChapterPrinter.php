@@ -75,6 +75,19 @@ class ChapterPrinter extends TitlePrinter{
         return $this->get('elocation-id');
     }
 
+    public function getTranslatorsArray(): array {
+        $translatorsArray = [];
+        $counter = 1;
+        while (isset($this->reference['translatorname' . $counter]) && isset($this->reference['translatorsurname' . $counter])) {
+            $translatorsArray['translator' . $counter] = [
+                'name' => $this->reference['translatorname' . $counter],
+                'surname' => $this->reference['translatorsurname' . $counter]
+            ];
+            $counter++;
+        }
+        return $translatorsArray;
+    }
+
     public function createXMLElements(): array {
         $elements = [];
 
@@ -140,6 +153,23 @@ class ChapterPrinter extends TitlePrinter{
                 $nameElement->appendChild($surname);
                 $nameElement->appendChild($given_names);
                 $editorsElement->appendChild($nameElement);
+            }
+        }
+
+        //<person-group-type="translator"> tag creation if translators exist
+        $translatorsArray = $this->getTranslatorsArray();
+        if (!empty($translatorsArray)) {
+            $transElement = $this->dom->createElement('person-group');
+            $transElement->setAttribute('person-group-type', 'translator');
+            $elements[] = $transElement;
+
+            foreach ($translatorsArray as $trans) {
+                $nameElement = $this->dom->createElement('name');
+                $surname = $this->dom->createElement('surname', $trans['surname']);
+                $given_names = $this->dom->createElement('given-names', $trans['name']);
+                $nameElement->appendChild($surname);
+                $nameElement->appendChild($given_names);
+                $transElement->appendChild($nameElement);
             }
         }
         
