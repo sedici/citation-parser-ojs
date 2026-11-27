@@ -86,6 +86,9 @@ class ReferencesManager {
      }
 
     private function enrichmentJatsRefElement($oar){
+        if ($oar === null) {
+            return;
+        }
         $results = $oar['results'] ?? [];
         
         foreach ($this->jatsWithDoi as $doi => $jats) {

@@ -29,7 +29,7 @@ class IeeeTitlePatterns {
     /**
      * Publication type detection keywords
      */
-    public const TYPE_CONFERENCE_REGEX = '/\b(?:in\s+proc|proc|proceedings|conference|congreso|symposium|simposio|workshop|conf)(?:\.|\b)/iu';
+    public const TYPE_CONFERENCE_REGEX = '/\b(?:in\s+proc|proc|proceedings|conference|congreso|symposium|simposio|workshop|conf|presented\s+at|presentado\s+en|apresentado\s+em)(?:\.|\b)/iu';
     public const TYPE_THESIS_REGEX = '/\b(?:ph\.?d\.?\s*(?:dissertation|thesis)|m\.?s\.?\s*thesis|master(?:\'s)?\s*thesis|tesis\s*(?:doctoral|de\s*maestr[ií]a|de\s*grado|de\s*licenciatura|fin\s*de\s*m[aá]ster)|trabajo\s*(?:fin\s*de\s*|de\s*fin\s*de\s*)(?:m[aá]ster|grado))\b/iu';
     public const THESIS_DEGREE_REGEX = '/\b(Ph\.?D\.?\s*dissertation|Ph\.?D\.?\s*thesis|M\.?S\.?\s*thesis|Master(?:\'s)?\s*thesis|Tesis\s*(?:doctoral|de\s*maestr[ií]a|de\s*grado|de\s*licenciatura|fin\s*de\s*m[aá]ster)|Trabajo\s*(?:Fin\s*de\s*|de\s*Fin\s*de\s*)(?:M[aá]ster|Grado))\b/iu';
     public const CHAPTER_INDICATOR = '/\b(?:in|en)\s+(?:e-book|book|livro|libro)\b/i';
@@ -40,9 +40,19 @@ class IeeeTitlePatterns {
     public const BOOK_PUBLISHER_REGEX = '/(?:\.|\,)\s*([A-ZÁÉÍÓÚ][\p{L}\s\.,\-]+?)\s*:\s*([A-ZÁÉÍÓÚ][\p{L}0-9\s\.\-&]+?)(?:,\s*(?:19\d{2}|20\d{2})\b|\s*\.\s*$|$)/u';
 
     /**
-     * Conference location pattern: ", City, State, Country, Year" or ", City, Country, Year"
+     * Conference location pattern: ", City, State, Country" before optional Month/Day and Year
      */
-    public const CONF_LOC_REGEX = '/,\s*([A-ZÁÉÍÓÚ][a-zA-ZáéíóúÁÉÍÓÚ\s\.\-]+(?:,\s*[A-Z]{2})?(?:,\s*[A-ZÁÉÍÓÚ][a-zA-ZáéíóúÁÉÍÓÚ\s]+)?),\s*(?:19\d{2}|20\d{2})/u';
+    public const CONF_LOC_REGEX = '/,\s*([A-ZÁÉÍÓÚ][a-zA-ZáéíóúÁÉÍÓÚ\s\.\-]+?(?:,\s*[A-Z]{2}\b)?(?:,\s*(?:The\s+)?[A-ZÁÉÍÓÚ][a-zA-ZáéíóúÁÉÍÓÚ\s\.\-]+)?)\s*(?=,\s*(?:(?:(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?|enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre)\s*(?:\d{1,2}(?:\s*[-–—]\s*\d{1,2})?,?\s*)?)?(?:19\d{2}|20\d{2})\b)/u';
+
+    /**
+     * Conference editors: ", A. Editor and B. Editor, Eds."
+     */
+    public const CONFERENCE_EDITOR_REGEX = '/(?:,\s*|\s+)(?P<editor>(?:[A-ZÁÉÍÓÚ][\.\-])+[\s\p{L}\.\-\&\,]+?)\s*,\s*(?:Eds?|Coords?|Comps?)\.?,?\s*/iu';
+
+    /**
+     * Conference proceedings secondary collection/session subtitle: ", in Slot Ring Antennas II, vol. 3"
+     */
+    public const CONFERENCE_SUBTITLE_REGEX = '/(?:,\s*|\s+)in\s+([A-ZÁÉÍÓÚ][^,]+?)(?=,\s*(?:vol\.|no\.|issue|pp?\.|\b\d+(?:st|nd|rd|th)?\s+ed|\b(?:19\d{2}|20\d{2})\b))/iu';
 
     /**
      * Editor in book chapter: "in Title, Name Surname, Ed." or multiple editors

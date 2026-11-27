@@ -52,7 +52,7 @@ class OpenAlexAPI {
             CURLOPT_FOLLOWLOCATION => true,
             CURLOPT_CONNECTTIMEOUT => $this->connectTimeout,
             CURLOPT_TIMEOUT => $this->timeout,
-            CURLOPT_USERAGENT => 'docxConverter/1.0',
+            CURLOPT_USERAGENT => 'docxConverter/1.0 (mailto:sedici@unlp.edu.ar)',
             CURLOPT_HTTPHEADER => [
                 'Accept: application/json',
             ],
@@ -69,6 +69,26 @@ class OpenAlexAPI {
 
         $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
         curl_close($ch);
+
+        if ($httpCode === 429) {
+            usleep(1500000); // 1.5s backoff
+            $chRetry = curl_init();
+            curl_setopt_array($chRetry, [
+                CURLOPT_URL => $url,
+                CURLOPT_RETURNTRANSFER => true,
+                CURLOPT_FOLLOWLOCATION => true,
+                CURLOPT_CONNECTTIMEOUT => $this->connectTimeout,
+                CURLOPT_TIMEOUT => $this->timeout,
+                CURLOPT_USERAGENT => 'docxConverter/1.0 (mailto:sedici@unlp.edu.ar)',
+                CURLOPT_HTTPHEADER => [
+                    'Accept: application/json',
+                ],
+                CURLOPT_SSL_VERIFYPEER => true,
+            ]);
+            $response = curl_exec($chRetry);
+            $httpCode = curl_getinfo($chRetry, CURLINFO_HTTP_CODE);
+            curl_close($chRetry);
+        }
 
         if ($httpCode >= 400) {
             error_log("OpenAlexAPI HTTP Error: {$httpCode} (URL: {$url})");
@@ -134,7 +154,7 @@ class OpenAlexAPI {
      * @return string JSON unificado con la estructura {"meta": {"count": N}, "results": [...]}.
      * @throws InvalidArgumentException Si la lista de DOIs está vacía.
      */
-    public function searchWorksListWithDoi(array $dois, int $chunkSize = self::CHUNK_SIZE): string {
+    public function searchWorksListWithDoi(array $dois, int $chunkSize = self::CHUNK_SIZE): ?string {
         if (empty($dois)) {
             throw new InvalidArgumentException("La lista de DOIs no puede estar vacía.");
         }
@@ -148,6 +168,7 @@ class OpenAlexAPI {
         // Particionar en bloques de hasta $chunkSize
         $chunks = array_chunk($cleanDois, $chunkSize);
         $allResults = [];
+        $hadError = false;
 
         foreach ($chunks as $chunk) {
             $doiList = implode('|', $chunk);
@@ -159,7 +180,13 @@ class OpenAlexAPI {
                 if (isset($data['results']) && is_array($data['results'])) {
                     $allResults = array_merge($allResults, $data['results']);
                 }
+            } else {
+                $hadError = true;
             }
+        }
+
+        if ($hadError && empty($allResults)) {
+            return null;
         }
 
         return json_encode([

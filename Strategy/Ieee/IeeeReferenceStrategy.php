@@ -74,7 +74,13 @@ class IeeeReferenceStrategy implements ReferenceStrategyInterface {
             $authorsText = '';
             $restText = $cleanText;
 
-            if (preg_match('/^(.+?(?:and|y|&)\s+[A-ZÁÉÍÓÚ]\.[\s\-–]*[\p{L}\s\.\-]+?),\s*([A-ZÁÉÍÓÚ].+)$/u', $cleanText, $m)) {
+            if (preg_match('/^(.+?(?:and|y|&)\s+[A-ZÁÉÍÓÚ]\.[\s\-–]*[\p{L}\s\.\-]+?)\.\s*\((?:19\d{2}|20\d{2})\)\.?\s*(.+)$/u', $cleanText, $m)) {
+                $authorsText = trim($m[1], " \t\n\r,.");
+                $restText = $m[2];
+            } elseif (preg_match('/^([A-ZÁÉÍÓÚ]\.[\s\-–]*[\p{L}\s\.\-]+?)\.\s*\((?:19\d{2}|20\d{2})\)\.?\s*(.+)$/u', $cleanText, $m)) {
+                $authorsText = trim($m[1], " \t\n\r,.");
+                $restText = $m[2];
+            } elseif (preg_match('/^(.+?(?:and|y|&)\s+[A-ZÁÉÍÓÚ]\.[\s\-–]*[\p{L}\s\.\-]+?),\s*([A-ZÁÉÍÓÚ].+)$/u', $cleanText, $m)) {
                 $authorsText = trim($m[1], " \t\n\r,.");
                 $restText = $m[2];
             } elseif (preg_match('/^([A-ZÁÉÍÓÚ]\.[\s\-–]*[\p{L}\s\.\-]+?),\s*([A-ZÁÉÍÓÚ].+)$/u', $cleanText, $m)) {

@@ -29,8 +29,8 @@ class ConfprocPrinter extends TitlePrinter implements EnrichmentInstitutionInter
     public function cleanConferenceName(string $name): string {
         $clean = trim($name, " \t\n\r,.");
 
-        // 1. Strip leading "in" / "en" (with optional article: "in the", "en el", "en la", etc.)
-        $clean = preg_replace('/^(?:in|en|nos|nas)(?:\s+(?:the|las?|los?|el))?(?:\s*:|\s+)/iu', '', $clean);
+        // 1. Strip leading "in" / "en" / "presented at" / "presentado en"
+        $clean = preg_replace('/^(?:in|en|nos|nas|presented\s+at|presentado\s+en|apresentado\s+em)(?:\s+(?:the|las?|los?|el))?(?:\s*:|\s+)/iu', '', $clean);
 
         // 2. Strip conference proceedings prefixes (English, Spanish, Portuguese)
         $prefixPattern = '/^(?:(?:the|las?|los?|el)\s+)?(?:proceedings|proc\.?|actas|memorias|anales|anais|res[uú]menes|trabajos)(?:\s+(?:of\s+the\b|of\b|de\s+(?:las?|los?)\b|del\b|de\b|do\b|da\b|dos\b|das\b)|\s*[-–—]\s*|\s*,|\s+)/iu';
@@ -46,6 +46,27 @@ class ConfprocPrinter extends TitlePrinter implements EnrichmentInstitutionInter
 
     public function getTitle(): string{
         return $this->get('title') ?: ($this->get('article-title') ?: '');
+    }
+
+    public function getEdition(): string {
+        return $this->get('nedition') ?: ($this->get('nedicion') ?: ($this->get('edition') ?: ''));
+    }
+
+    public function getVolume(): string {
+        return $this->get('volume') ?: ($this->get('volumen') ?: '');
+    }
+
+    public function getEditorsArray(): array {
+        $editorsArray = [];
+        $counter = 1;
+        while (isset($this->reference['contributorname' . $counter]) && isset($this->reference['contributorsurname' . $counter])) {
+            $editorsArray['editor' . $counter] = [
+                'name' => $this->reference['contributorname' . $counter],
+                'surname' => $this->reference['contributorsurname' . $counter]
+            ];
+            $counter++;
+        }
+        return $editorsArray;
     }
 
     public function getSource(): string{
@@ -110,6 +131,16 @@ class ConfprocPrinter extends TitlePrinter implements EnrichmentInstitutionInter
             $elements[] = $this->createElement('conf-loc', $confLoc);
         }
 
+        //<edition> tag creation if exists
+        if (!empty($this->getEdition())) {
+            $elements[] = $this->createElement('edition', $this->getEdition());
+        }
+
+        //<volume> tag creation if exists
+        if (!empty($this->getVolume())) {
+            $elements[] = $this->createElement('volume', $this->getVolume());
+        }
+
         //<fpage> & <lpage>
         if (!empty($this->getFPages())) {
             $elements[] = $this->createElement('fpage', $this->getFPages());
@@ -137,6 +168,23 @@ class ConfprocPrinter extends TitlePrinter implements EnrichmentInstitutionInter
         //<article-title> tag creation
         if (!empty($this->getTitle())) {
             $elements[] = $this->createElement('article-title', $this->getTitle());
+        }
+
+        //<person-group person-group-type="editor"> tag creation if editors exist
+        $editorsArray = $this->getEditorsArray();
+        if (!empty($editorsArray)) {
+            $editorsElement = $this->dom->createElement('person-group');
+            $editorsElement->setAttribute('person-group-type', 'editor');
+            $elements[] = $editorsElement;
+
+            foreach ($editorsArray as $editor) {
+                $nameElement = $this->dom->createElement('name');
+                $surname = $this->dom->createElement('surname', $editor['surname']);
+                $given_names = $this->dom->createElement('given-names', $editor['name']);
+                $nameElement->appendChild($surname);
+                $nameElement->appendChild($given_names);
+                $editorsElement->appendChild($nameElement);
+            }
         }
 
         //<comment> tag creation only if not empty and not identical to conf-name/source

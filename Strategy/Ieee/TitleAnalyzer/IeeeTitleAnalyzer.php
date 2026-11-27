@@ -164,11 +164,38 @@ class IeeeTitleAnalyzer {
             $publisher = trim($pm[2]);
         }
 
+        // Conference editors
+        $confEditors = [];
+        if ($pubType === 'confproc' && preg_match(IeeeTitlePatterns::CONFERENCE_EDITOR_REGEX, $containerText, $cem, PREG_OFFSET_CAPTURE)) {
+            $editorRaw = $cem['editor'][0];
+            $parsedEditors = $this->authorAnalyzer->analyze($editorRaw);
+            if (!empty($parsedEditors['value']['authors'])) {
+                $counter = 1;
+                foreach ($parsedEditors['value']['authors'] as $ed) {
+                    $confEditors['contributorname' . $counter] = $ed['nombres'];
+                    $confEditors['contributorsurname' . $counter] = $ed['apellido'];
+                    $counter++;
+                }
+            }
+            $beforeEd = substr($containerText, 0, $cem[0][1]);
+            $afterEd = substr($containerText, $cem[0][1] + strlen($cem[0][0]));
+            $containerText = trim($beforeEd, " \t\n\r,.") . ', ' . trim($afterEd, " \t\n\r,.");
+        }
+
+        // Conference secondary collection / session subtitle
+        $confSubTitle = '';
+        if ($pubType === 'confproc' && preg_match(IeeeTitlePatterns::CONFERENCE_SUBTITLE_REGEX, $containerText, $csm, PREG_OFFSET_CAPTURE)) {
+            $confSubTitle = trim($csm[1][0]);
+            $beforeSub = substr($containerText, 0, $csm[0][1]);
+            $afterSub = substr($containerText, $csm[0][1] + strlen($csm[0][0]));
+            $containerText = trim($beforeSub, " \t\n\r,.") . ', ' . trim($afterSub, " \t\n\r,.");
+        }
+
         // Conference location
         $confLoc = '';
         if ($pubType === 'confproc' && preg_match(IeeeTitlePatterns::CONF_LOC_REGEX, $containerText, $clm)) {
-            $candidateLoc = trim($clm[1]);
-            if (!preg_match('/\b(?:vol|no|pp|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)\b/i', $candidateLoc)) {
+            $candidateLoc = trim($clm[1], " \t\n\r,");
+            if (!preg_match('/\b(?:vol|no|pp|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec|symp|symposium|conf|conference|workshop|roundtable|proc|proceedings|eds?|coords?|comps?)\b/i', $candidateLoc)) {
                 $confLoc = $candidateLoc;
             }
         }
@@ -220,8 +247,11 @@ class IeeeTitleAnalyzer {
                 $source = $chapterSource;
             } else {
                 $source = $this->extractSourceFromContainer($containerText);
-                if ($confLoc && strpos($source, $confLoc) !== false) {
-                    $source = trim(str_replace($confLoc, '', $source), " \t\n\r,.");
+                if ($confLoc !== '') {
+                    $cleanConfLoc = rtrim($confLoc, '.');
+                    if ($cleanConfLoc !== '' && strpos($source, $cleanConfLoc) !== false) {
+                        $source = trim(str_replace([$confLoc, $cleanConfLoc], '', $source), " \t\n\r,.");
+                    }
                 }
                 if ($pubType === 'confproc') {
                     $source = $this->cleanConferenceName($source);
@@ -236,7 +266,7 @@ class IeeeTitleAnalyzer {
             'titulo' => $rawTitle,
             'article-title' => $rawTitle,
             'article_title' => $rawTitle,
-            'source' => $source,
+            'source' => !empty($confSubTitle) ? $confSubTitle : $source,
             'revista' => $source,
             'book' => $source,
             'conf-name' => $source,
@@ -265,6 +295,10 @@ class IeeeTitleAnalyzer {
             'elocation-id' => $elocationId,
             'date_in_citation' => $dateInCitation,
         ];
+
+        if (!empty($confEditors)) {
+            $result = array_merge($result, $confEditors);
+        }
 
         if (!empty($chapterEditor)) {
             $result = array_merge($result, $chapterEditor);
@@ -316,8 +350,8 @@ class IeeeTitleAnalyzer {
     public function cleanConferenceName(string $name): string {
         $clean = trim($name, " \t\n\r,.");
 
-        // 1. Strip leading "in" / "en" (with optional article: "in the", "en el", "en la", etc.)
-        $clean = preg_replace('/^(?:in|en|nos|nas)(?:\s+(?:the|las?|los?|el))?(?:\s*:|\s+)/iu', '', $clean);
+        // 1. Strip leading "in" / "en" / "presented at" / "presentado en"
+        $clean = preg_replace('/^(?:in|en|nos|nas|presented\s+at|presentado\s+en|apresentado\s+em)(?:\s+(?:the|las?|los?|el))?(?:\s*:|\s+)/iu', '', $clean);
 
         // 2. Strip conference proceedings prefixes (English, Spanish, Portuguese)
         $prefixPattern = '/^(?:(?:the|las?|los?|el)\s+)?(?:proceedings|proc\.?|actas|memorias|anales|anais|res[uú]menes|trabajos)(?:\s+(?:of\s+the\b|of\b|de\s+(?:las?|los?)\b|del\b|de\b|do\b|da\b|dos\b|das\b)|\s*[-–—]\s*|\s*,|\s+)/iu';
@@ -335,6 +369,53 @@ class IeeeTitleAnalyzer {
      * Parses unquoted references (books, theses, webpages, etc.).
      */
     public function parseUnquotedContent(string $restText, string $pubType): array {
+        // Handle Confproc references (e.g. unquoted online presentations)
+        if ($pubType === 'confproc') {
+            $confName = '';
+            $confLoc = '';
+            $title = $restText;
+            if (preg_match('/^(.+?)\.\s*(?:presented\s+at(?:\s+the)?|presentado\s+en(?:\s+(?:el|la|los|las))?|apresentado\s+em(?:\s+(?:o|a|os|as))?|in\s+Proc\.\s*|in\s+proceedings\s+of\s*)(.+)$/iu', $restText, $cm)) {
+                $title = trim($cm[1], " \t\n\r,.");
+                $confName = trim($cm[2], " \t\n\r,.");
+                if (preg_match(IeeeTitlePatterns::CONF_LOC_REGEX, ', ' . $confName, $clm)) {
+                    $candidateLoc = trim($clm[1], " \t\n\r,");
+                    if (!preg_match('/\b(?:vol|no|pp|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec|symp|symposium|conf|conference|workshop|roundtable|proc|proceedings|eds?|coords?|comps?)\b/i', $candidateLoc)) {
+                        $confLoc = $candidateLoc;
+                        $confName = trim(str_replace($confLoc, '', $confName), " \t\n\r,.");
+                    }
+                }
+                $confName = $this->cleanConferenceName($confName);
+            }
+
+            return [
+                'title' => $title,
+                'titulo' => $title,
+                'article-title' => $title,
+                'article_title' => $title,
+                'source' => $confName,
+                'revista' => $confName,
+                'book' => $confName,
+                'conf-name' => $confName,
+                'conf-loc' => $confLoc,
+                'publisher-loc' => $confLoc,
+                'publisherloc' => $confLoc,
+                'editorial' => '',
+                'publisher-name' => $confName,
+                'publishername' => $confName,
+                'volumen' => '',
+                'volume' => '',
+                'paginas' => '',
+                'pages' => '',
+                'page-range' => '',
+                'fpage' => '',
+                'lpage' => '',
+                'nedition' => '',
+                'nedicion' => '',
+                'edition' => '',
+                'edicion' => '',
+            ];
+        }
+
         // Handle Webpage references
         if ($pubType === 'webpage') {
             $dateInCitation = '';
