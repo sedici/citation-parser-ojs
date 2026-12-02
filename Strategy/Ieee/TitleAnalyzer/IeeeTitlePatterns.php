@@ -23,7 +23,7 @@ class IeeeTitlePatterns {
     public const VOLUME_REGEX = '/\bvol\.\s*([a-zA-Z0-9]+)/i';
     public const ISSUE_REGEX = '/\b(?:no|n[oº]|issue)\.\s*([a-zA-Z0-9]+)/iu';
     public const PAGES_REGEX = '/\bpp?\.?\s*([a-zA-Z]?\d+)(?:\s*[-–—]\s*([a-zA-Z]?\d+))?/iu';
-    public const ELOCATION_REGEX = '/\b(?:art\.\s*(?:no\.)?|article\s*(?:no\.)?|elocation-id:?\s*)\s*([a-zA-Z0-9_-]+)/i';
+    public const ELOCATION_REGEX = '/\b(?:article\s*(?:no\.?)?|art\b\.?\s*(?:no\.?)?|elocation-id:?\s*)\s*([a-zA-Z0-9_-]+)/i';
     public const EDITION_REGEX = '/\b(\d+)(?:st|nd|rd|th|a|da|ra|ta)?\s+ed\b/i';
 
     /**

@@ -274,6 +274,7 @@ class IeeeTitleAnalyzer {
             'fpage' => $fpage,
             'lpage' => $lpage,
             'elocation-id' => $elocationId,
+            'articlenumber' => $elocationId,
             'date_in_citation' => $dateInCitation,
         ];
 
@@ -312,8 +313,10 @@ class IeeeTitleAnalyzer {
         $s = preg_replace('/^(?:in|en)\s+/iu', '', $containerText);
         $s = preg_replace(IeeeUrlPatterns::ONLINE_ANNOTATION_REGEX, '', $s);
         $s = preg_replace('/(?:Available|Disponible)(?:\s*(?:at|en))?:?\s*/iu', '', $s);
+        $s = preg_replace(IeeeUrlPatterns::ONLINE_AVAILABLE_REGEX, '', $s);
         $s = preg_replace(IeeeUrlPatterns::GENERIC_URL_REGEX, '', $s);
         $s = preg_replace(IeeeTitlePatterns::WEB_ACCESSED_REGEX, '', $s);
+        $s = preg_replace('/\.?\s*(?:accessed|accedido|consultado|recuperado)(?:\s+el)?(?:\s*:)?\b.*/iu', '', $s);
         $monthPatterns = substr(IeeeDatePatterns::MONTH_REGEX, 1, -2);
         $s = preg_replace('/,?\s*(?:' . $monthPatterns . ')\.?,?\s*(?:\d{1,2},?)?\s*(?:19\d{2}|20\d{2})?.*/iu', '', $s);
         $s = preg_replace('/,?\s*(?:19\d{2}|20\d{2})\b.*/', '', $s);

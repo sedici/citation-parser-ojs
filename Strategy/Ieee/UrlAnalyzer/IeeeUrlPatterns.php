@@ -14,8 +14,9 @@ class IeeeUrlPatterns {
 
     /**
      * Pattern matching IEEE online resource markers with available URL (http, https, or www.)
+     * Captures the full URL path even if split by internal line breaks or whitespace from Word/PDF.
      */
-    public const ONLINE_AVAILABLE_REGEX = '#\[(?:Online|En\s*l[ií]nea)\]\.?\s*(?:Available|Disponible)(?:\s*(?:at|en))?:?\s*((?:https?://|www\.)[^\s,"\'<>]+)#iu';
+    public const ONLINE_AVAILABLE_REGEX = '#\[(?:Online|En\s*l[ií]nea)\.?\]\.?\s*(?:Available|Disponible)(?:\s*(?:at|en))?:?\s*((?:https?://|www\.)[^\r\n\[\]"\'<>]+)#iu';
 
     /**
      * Pattern matching generic HTTP/HTTPS or WWW URLs

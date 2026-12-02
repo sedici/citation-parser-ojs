@@ -209,7 +209,11 @@ class JATSReference {
             }
         }
 
-        $this->ref->appendChild($this->element_citation);
+        if ($this->mixed_citation && $this->mixed_citation->parentNode === $this->ref) {
+            $this->ref->insertBefore($this->element_citation, $this->mixed_citation);
+        } else {
+            $this->ref->appendChild($this->element_citation);
+        }
     }
 
 }

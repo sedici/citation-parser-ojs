@@ -748,6 +748,71 @@ $xmlThesis34 = $domThesis34->saveXML();
 assertCondition(strpos($xmlThesis34, '<institution>Virginia Tech – Wake Forest Univ. School of Biomed. Eng. Sci.</institution>') !== false, 'Thesis 34 XML: institution tag preserves dot');
 assertCondition(strpos($xmlThesis34, '<publisher-loc>Winston-Salem, NC, USA</publisher-loc>') !== false, 'Thesis 34 XML: publisher-loc tag');
 
+// --- 15. Webpage with Split URLs, Elocation-ID in Journals, and Canonical JATS Tag Order ---
+echo "\n--- 15. Webpage with Split URLs, Elocation-ID in Journals, and Canonical JATS Tag Order ---\n";
+
+// Ref 36: Webpage with split URL and Accessed: marker
+$refWeb36 = '[36] J. Smith and J. Doe. “Obama inaugurated as President.” CNN.com. Accessed: Feb. 1, 2009. [Online.] Available:  http://www.cnn.com/POLITICS/01/21/ obama_inaugurated/index.html';
+$refObjWeb36 = new Reference($refWeb36, 'ieee');
+$titleWeb36 = $refObjWeb36->getTitle();
+$authorsWeb36 = $refObjWeb36->getAuthor()['authors'] ?? [];
+$urlWeb36 = $refObjWeb36->getURL();
+
+assertCondition($refObjWeb36->getType() === 'webpage', 'Web 36: Type detected as webpage');
+assertCondition(count($authorsWeb36) === 2, 'Web 36: 2 authors detected');
+assertCondition($authorsWeb36[0]['apellido'] === 'Smith' && $authorsWeb36[1]['apellido'] === 'Doe', 'Web 36: Surnames Smith and Doe');
+assertCondition($titleWeb36['source'] === 'CNN.com', 'Web 36: Clean source CNN.com without Accessed:');
+assertCondition($urlWeb36['url'] === 'http://www.cnn.com/POLITICS/01/21/obama_inaugurated/index.html', 'Web 36: Split URL joined correctly');
+
+$domWeb36 = new DOMDocument('1.0', 'UTF-8');
+$backWeb36 = $domWeb36->createElement('back');
+$domWeb36->appendChild($backWeb36);
+$managerWeb36 = new ReferencesManager($domWeb36, $backWeb36, [$refWeb36], 'ieee');
+$xmlWeb36 = $domWeb36->saveXML();
+assertCondition(strpos($xmlWeb36, '<source>CNN.com</source>') !== false, 'Web 36 XML: <source>CNN.com</source>');
+assertCondition(strpos($xmlWeb36, 'xlink:href="http://www.cnn.com/POLITICS/01/21/obama_inaugurated/index.html"') !== false, 'Web 36 XML: Valid xlink:href with joined URL');
+
+// Ref 39: Journal with Art no. 2600111
+$refJournal39 = '[39] J. Zhang and N. Tansu, “Optical gain and laser characteristics of InGaN quantum wells on ternary InGaN substrates,” IEEE Photon. J., vol. 5, no. 2, Apr. 2013, Art no. 2600111.';
+$refObjJournal39 = new Reference($refJournal39, 'ieee');
+$titleJournal39 = $refObjJournal39->getTitle();
+
+assertCondition($refObjJournal39->getType() === 'journal', 'Journal 39: Type detected as journal');
+assertCondition($titleJournal39['volume'] === '5', 'Journal 39: Volume 5');
+assertCondition($titleJournal39['issue'] === '2', 'Journal 39: Issue 2');
+assertCondition($titleJournal39['elocation-id'] === '2600111', 'Journal 39: Elocation-id 2600111 captured from Art no.');
+
+$domJournal39 = new DOMDocument('1.0', 'UTF-8');
+$backJournal39 = $domJournal39->createElement('back');
+$domJournal39->appendChild($backJournal39);
+$managerJournal39 = new ReferencesManager($domJournal39, $backJournal39, [$refJournal39], 'ieee');
+$xmlJournal39 = $domJournal39->saveXML();
+assertCondition(strpos($xmlJournal39, '<elocation-id>2600111</elocation-id>') !== false, 'Journal 39 XML: <elocation-id> tag generated');
+assertCondition(strpos($xmlJournal39, '<volume>5</volume>') !== false, 'Journal 39 XML: <volume> tag');
+assertCondition(strpos($xmlJournal39, '<issue>2</issue>') !== false, 'Journal 39 XML: <issue> tag');
+
+// Ref 40: Journal enriched with OpenAlex - Canonical tag order
+$refJournal40 = '[40] F. Vatta, A. Soranzo, and F. Babich, “More accurate analysis of sum-product decoding of LDPC codes using a Gaussian approximation,” IEEE Commun. Lett., early access, Dec. 11, 2018, doi: 10.1109/LCOMM.2018.2886261.';
+$domJournal40 = new DOMDocument('1.0', 'UTF-8');
+$backJournal40 = $domJournal40->createElement('back');
+$domJournal40->appendChild($backJournal40);
+$managerJournal40 = new ReferencesManager($domJournal40, $backJournal40, [$refJournal40], 'ieee');
+$xmlJournal40 = $domJournal40->saveXML();
+
+$posElem = strpos($xmlJournal40, '<element-citation');
+$posMixed = strpos($xmlJournal40, '<mixed-citation');
+assertCondition($posElem !== false && $posMixed !== false && $posElem < $posMixed, 'Journal 40 XML: <element-citation> precedes <mixed-citation> canonically');
+
+// Ref 41: Journal with language note preserved in source
+$refJournal41 = '[41] E. P. Wigner, “On a modification of the Rayleigh–Schrodinger perturbation theory,” (in German), Math. Naturwiss. Anz. Ungar. Akad. Wiss., vol. 53, p. 475, 1935.';
+$refObjJournal41 = new Reference($refJournal41, 'ieee');
+$titleJournal41 = $refObjJournal41->getTitle();
+
+assertCondition($refObjJournal41->getType() === 'journal', 'Journal 41: Type detected as journal');
+assertCondition($titleJournal41['volume'] === '53', 'Journal 41: Volume 53');
+assertCondition($titleJournal41['fpage'] === '475' && $titleJournal41['lpage'] === '475', 'Journal 41: Page 475');
+assertCondition(strpos($titleJournal41['source'], '(in German)') !== false, 'Journal 41: Language note preserved in source');
+
 echo "\n=========================================\n";
 echo "RESULTADO: $passed superadas, $failed fallidas.\n";
 echo "=========================================\n";

@@ -57,6 +57,7 @@ class IeeeUrlAnalyzer {
     public function extractUrl(string $text, ?string $doi = null): ?string {
         if (preg_match(IeeeUrlPatterns::ONLINE_AVAILABLE_REGEX, $text, $m)) {
             $url = trim($m[1], " \t\n\r,.;");
+            $url = preg_replace('/\s+/', '', $url);
             if (stripos($url, 'www.') === 0) {
                 $url = 'http://' . $url;
             }
