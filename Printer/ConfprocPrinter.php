@@ -161,7 +161,8 @@ class ConfprocPrinter extends TitlePrinter implements EnrichmentInstitutionInter
 
         //<source> tag creation if proceedings title exists
         $source = $this->getSource();
-        if (!empty($source) && $source !== $confName && $this->cleanConferenceName($source) !== $confName) {
+        $isExplicitProceedings = !empty($this->reference['is_proceedings']);
+        if (!empty($source) && ($isExplicitProceedings || ($source !== $confName && $this->cleanConferenceName($source) !== $confName))) {
             $elements[] = $this->createElement('source', $source);
         }
 

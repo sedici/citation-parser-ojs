@@ -35,6 +35,7 @@ class IeeeAuthorAnalyzer {
         }
 
         // 2. Individual authors list
+        $hasEtAl = (bool)preg_match(IeeeAuthorPatterns::ET_AL_REGEX, $authorsString);
         $normalized = preg_replace(IeeeAuthorPatterns::CONJUNCTIONS_REGEX, ', ', $authorsString);
         $tokens = explode(',', $normalized);
 
@@ -51,9 +52,14 @@ class IeeeAuthorAnalyzer {
             }
         }
 
+        $value = ['authors' => $authors];
+        if ($hasEtAl) {
+            $value['etal'] = true;
+        }
+
         return [
             'expression' => !empty($authors) ? 'person' : null,
-            'value' => ['authors' => $authors]
+            'value' => $value
         ];
     }
 

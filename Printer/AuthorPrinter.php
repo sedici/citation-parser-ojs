@@ -47,6 +47,10 @@ class AuthorPrinter extends GenericPrinter {
                 $nameElement->appendChild($given_names);
                 $authorElement->appendChild($nameElement);
             }
+
+            if (!empty($this->reference['etal'])) {
+                $authorElement->appendChild($this->dom->createElement('etal'));
+            }
         }
         
         // Manejar institución si existe

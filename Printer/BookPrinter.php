@@ -126,7 +126,53 @@ class BookPrinter extends TitlePrinter{
         if (!empty($this->getVolumen())) {
             $elements[] = $this->createElement('volume', $this->getVolumen());
         }
+
+        //<fpage>, <lpage> & <page-range> tag creation if present
+        $fpage = $this->get('fpage');
+        $lpage = $this->get('lpage');
+        $pageRange = $this->get('page-range') ?: $this->get('pages');
+        if (!empty($fpage)) {
+            $elements[] = $this->createElement('fpage', $fpage);
+        }
+        if (!empty($lpage)) {
+            $elements[] = $this->createElement('lpage', $lpage);
+        }
+        if (!empty($pageRange)) {
+            $elements[] = $this->createElement('page-range', $pageRange);
+        }
+
+        //<date-in-citation> tag creation if access date is present
+        $rawAccessDate = $this->get('date_in_citation');
+        if (!empty($rawAccessDate)) {
+            $isoDate = $this->formatIsoDate($rawAccessDate);
+            $dateEl = $this->createElement('date-in-citation', $rawAccessDate);
+            $dateEl->setAttribute('iso-8601-date', $isoDate);
+            $elements[] = $dateEl;
+        }
         
         return $elements;
+    }
+
+    private function formatIsoDate(string $rawDate): string {
+        $clean = trim($rawDate, " \t\n\r,.");
+        $timestamp = strtotime($clean);
+        if ($timestamp !== false) {
+            return date('Y-m-d', $timestamp);
+        }
+        $months = [
+            'enero' => '01', 'febrero' => '02', 'marzo' => '03', 'abril' => '04',
+            'mayo' => '05', 'junio' => '06', 'julio' => '07', 'agosto' => '08',
+            'septiembre' => '09', 'octubre' => '10', 'noviembre' => '11', 'diciembre' => '12'
+        ];
+        if (preg_match('/(\d{1,2})\s+de\s+([a-zA-Z]+)\s+de\s+(\d{4})/iu', $clean, $m)) {
+            $day = str_pad($m[1], 2, '0', STR_PAD_LEFT);
+            $month = $months[strtolower($m[2])] ?? '01';
+            $year = $m[3];
+            return "{$year}-{$month}-{$day}";
+        }
+        if (preg_match('/^\b(19\d{2}|20\d{2})\b$/', $clean, $m)) {
+            return $m[1];
+        }
+        return $clean;
     }
 }

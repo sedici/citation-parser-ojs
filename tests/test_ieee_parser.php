@@ -313,7 +313,7 @@ $domCacic->appendChild($backCacic);
 $managerCacic = new ReferencesManager($domCacic, $backCacic, [$refCacic], 'ieee');
 $xmlCacic = $domCacic->saveXML();
 assertCondition(strpos($xmlCacic, '<conf-name>XXII Congreso Argentino de Ciencias de la Computación (CACIC 2016)</conf-name>') !== false, 'CACIC 2016 XML: Clean conf-name tag generated');
-assertCondition(strpos($xmlCacic, '<source>') === false, 'CACIC 2016 XML: No redundant source tag generated');
+assertCondition(strpos($xmlCacic, '<source>proceedings of XXII Congreso Argentino de Ciencias de la Computación (CACIC 2016)</source>') !== false, 'CACIC 2016 XML: Proceedings source tag generated for in proceedings of');
 
 // --- 12. Book & Chapter Editors, Translators, and Publishers ---
 echo "\n--- 12. Book & Chapter Editors, Translators, and Publishers ---\n";
