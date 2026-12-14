@@ -91,12 +91,9 @@ foreach ($refNodes as $idx => $refNode) {
         $doi = rtrim($m[0], '.');
     }
 
-    // Detectar si ReferencesManager inyectó marcas de error en mixed-citation
-    $hasErrorMarker = (strpos($fullMixedText, '--- ERRORS FOUND IN THESE SECTIONS:') !== false);
-    $errorString = '';
-    if ($hasErrorMarker && preg_match('~--- ERRORS FOUND IN THESE SECTIONS:\s*"([^"]+)"~i', $fullMixedText, $em)) {
-        $errorString = trim($em[1]);
-    }
+    // Errores de parseo y avisos de OpenAlex (ya no se escriben en mixed-citation)
+    $errorString = $jatsObj ? trim($jatsObj->getErrors() . ' ' . implode(' ', array_column($jatsObj->getWarnings(), 'message'))) : '';
+    $hasErrorMarker = ($errorString !== '');
 
     // Una referencia fue enriquecida si NO tiene marcas de error y tiene element-citation
     $isEnriched = (!$hasErrorMarker && $elementCitationNode !== null);

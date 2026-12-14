@@ -20,8 +20,17 @@ class JATSReference {
 
     private $enrichmentData = []; //Set an empty array if there is no DOI in OpenAlex and an array with data to enrich the JATS XML if that DOI exists in OpenAlex
 
+    // Sections of the plain text that could not be parsed ("Author. Title. ...")
     private $errors = "";
     private bool $enrichmentHadErrors = false; 
+
+    /**
+     * Notices of the OpenAlex check (DOI not found, authors that do not match), for the user.
+     * They never go into the XML: the reference keeps the structure parsed from its text.
+     *
+     * @var array<int, array{code: string, message: string, params: array}>
+     */
+    private array $warnings = [];
 
     public function __construct(?\DOMDocument $dom, ?\DOMElement $reflist, Reference $reference, int $id = 0) {
         $this->reference = $reference;
@@ -42,18 +51,22 @@ class JATSReference {
 
     }
 
-    //If we have errors, we need to delete element-citation tag. We create a comment in mixed-citation tag with these errors.
+    /**
+     * If parts of the text could not be parsed, the element-citation is incomplete: it is removed and
+     * the reference keeps only its mixed-citation. The diagnostics are never written into the XML
+     * (they would reach the editor, the citations and the HTML/PDF): read them with getErrors() and
+     * getWarnings().
+     */
     public function checkErrors(): void{
         // If we have enrichment data and no errors during enrichment
         // We suppress previous parsing errors to avoid dirtying the final XML.
         if (!empty($this->enrichmentData) && $this->enrichmentHadErrors === false) {
             $this->errors = ""; // no imprimir ni propagar errores si el enriquecimiento salió bien
+            $this->warnings = [];
             return;
         }
 
-        if (trim($this->errors) !== "") {
-            $textError = 'ERRORS FOUND IN THESE SECTIONS: "' . $this->errors . '"';
-            $this->mixed_citation->nodeValue .= " --- " . $textError;
+        if (trim($this->errors) !== "" && $this->element_citation->parentNode === $this->ref) {
             $this->ref->removeChild($this->element_citation);
         }
     }
@@ -74,6 +87,36 @@ class JATSReference {
 
     public function addError(String $errorText): String{
         return $this->errors .= $errorText;
+    }
+
+    /**
+     * Sections of the text that could not be parsed, e.g. "Author. Title. " (empty if none).
+     */
+    public function getErrors(): string {
+        return trim($this->errors);
+    }
+
+    /**
+     * Notice of the OpenAlex check. It does not invalidate the structure parsed from the text.
+     *
+     * @param string $code doiNotFound|authorsNotReturned|authorNotFound|authorMismatch
+     */
+    public function addWarning(string $code, string $message, array $params = []): void {
+        $this->warnings[] = ['code' => $code, 'message' => $message, 'params' => $params];
+    }
+
+    /**
+     * @return array<int, array{code: string, message: string, params: array}>
+     */
+    public function getWarnings(): array {
+        return $this->warnings;
+    }
+
+    /**
+     * The <ref> element of this reference.
+     */
+    public function getRefElement(): \DOMElement {
+        return $this->ref;
     }
 
     public function addAuthors() {

@@ -102,7 +102,7 @@ class ReferencesManager {
             }
 
             if (!$found) {
-                $jats->addError('The DOI ' . $doi . ' does not exist in OpenAlex database.');
+                $jats->addWarning('doiNotFound', 'The DOI ' . $doi . ' does not exist in OpenAlex database.', ['doi' => $doi]);
             }
         }
     }
