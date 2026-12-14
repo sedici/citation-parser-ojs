@@ -45,7 +45,7 @@ class AuthorValidator {
         // Si hay autores en la referencia pero OpenAlex no devolvió authorships, reportar
         if (empty($authorships)) {
             $doi = $openAlexResults['doi'] ?? '';
-            $jatsReference->addError("OpenAlex did not return authors for DOI {$doi}.");
+            $jatsReference->addWarning('authorsNotReturned', "OpenAlex did not return authors for DOI {$doi}.", ['doi' => $doi]);
             return false;
         }
 
@@ -70,7 +70,7 @@ class AuthorValidator {
                 $doi = $openAlexResults['doi'] ?? '';
                 $surname = $referenceAuthor['apellido'];
                 $names = $referenceAuthor['nombres'];
-                $jatsReference->addError("Author '{$surname}, {$names}' not found in OpenAlex data for DOI {$doi}.");
+                $jatsReference->addWarning('authorNotFound', "Author '{$surname}, {$names}' not found in OpenAlex data for DOI {$doi}.", ['doi' => $doi, 'author' => trim("{$surname}, {$names}", ', ')]);
             }
         }
 
@@ -127,7 +127,7 @@ class AuthorValidator {
         if ($split === null) {
             $authorSurname = $referenceAuthor['apellido'] ?? '';
             $authorGivenNames = $referenceAuthor['nombres'] ?? '';
-            $jatsReference->addError("Author '{$authorSurname}, {$authorGivenNames}' does not match OpenAlex name '{$anOpenAlexFullName}'.");
+            $jatsReference->addWarning('authorMismatch', "Author '{$authorSurname}, {$authorGivenNames}' does not match OpenAlex name '{$anOpenAlexFullName}'.", ['author' => trim("{$authorSurname}, {$authorGivenNames}", ', '), 'openAlexName' => $anOpenAlexFullName]);
             return false;
         }
         return true;
