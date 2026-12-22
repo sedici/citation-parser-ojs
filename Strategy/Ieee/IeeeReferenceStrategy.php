@@ -93,7 +93,7 @@ class IeeeReferenceStrategy implements ReferenceStrategyInterface {
 
             // Check if authors have Eds./Ed. prefix in restText or suffix in authorsText
             $isEditor = false;
-            if (preg_match('/^(?:Eds?|Coords?|Comps?|\((?:Eds?|Coords?|Comps?)\))\.?,?\s*(.+)$/iu', $restText, $em)) {
+            if (preg_match('/^(?:(?:Eds?|Coords?|Comps?)(?:\.,?\s*|,\s*|\s+)|\((?:Eds?|Coords?|Comps?)\.?\)[.,]?\s*)(.+)$/iu', $restText, $em)) {
                 $isEditor = true;
                 $restText = $em[1];
             }

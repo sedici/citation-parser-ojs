@@ -813,6 +813,21 @@ assertCondition($titleJournal41['volume'] === '53', 'Journal 41: Volume 53');
 assertCondition($titleJournal41['fpage'] === '475' && $titleJournal41['lpage'] === '475', 'Journal 41: Page 475');
 assertCondition(strpos($titleJournal41['source'], '(in German)') !== false, 'Journal 41: Language note preserved in source');
 
+// Ref 42: Book title starting with "Computer..." or "Education..." must NOT trigger editor prefix ("Comp" / "Ed")
+$refBookComp = '[7] A. N. Kumar, R. K. Raj, S. G. Aly, M. D. Anderson, B. A. Becker, R. L. Blumenthal, E. Eaton, S. L. Epstein, M. Goldweber, P. Jalote, D. Lea, M. J. Oudshoorn, M. Pias, S. Reiser, C. Servin, R. Simha, T. Winters, and Q. Xiang, Computer Science Curricula 2023. New York, NY, USA: ACM Press, IEEE Computer Society Press, and AAAI Press, 2024, doi: 10.1145/3664191.';
+$refObjBookComp = new Reference($refBookComp, 'ieee');
+$titleBookComp = $refObjBookComp->getTitle();
+$authorBookComp = $refObjBookComp->getAuthor();
+assertCondition($refObjBookComp->getAuthorType() !== 'editor', 'Book Computer: Authors NOT misclassified as editors');
+assertCondition(($authorBookComp['authors'][0]['role'] ?? 'author') === 'author', 'Book Computer: First author role is author');
+assertCondition(strpos($titleBookComp['title'], 'Computer Science Curricula 2023') === 0, 'Book Computer: Title preserves leading "Comp"');
+
+$refBookEd = '[8] J. Dewey, Education and Experience. New York, NY, USA: Macmillan, 1938.';
+$refObjBookEd = new Reference($refBookEd, 'ieee');
+$titleBookEd = $refObjBookEd->getTitle();
+assertCondition($refObjBookEd->getAuthorType() !== 'editor', 'Book Education: Author NOT misclassified as editor');
+assertCondition(strpos($titleBookEd['title'], 'Education and Experience') === 0, 'Book Education: Title preserves leading "Ed"');
+
 echo "\n=========================================\n";
 echo "RESULTADO: $passed superadas, $failed fallidas.\n";
 echo "=========================================\n";

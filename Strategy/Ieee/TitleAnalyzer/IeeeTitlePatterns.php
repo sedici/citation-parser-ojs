@@ -53,7 +53,7 @@ class IeeeTitlePatterns {
     /**
      * Conference editors: ", A. Editor and B. Editor, Eds."
      */
-    public const CONFERENCE_EDITOR_REGEX = '/(?:,\s*|\s+)(?P<editor>(?:[A-ZÁÉÍÓÚ][\.\-])+[\s\p{L}\.\-\&\,]+?)\s*,\s*(?:Eds?|Coords?|Comps?)\.?,?\s*/iu';
+    public const CONFERENCE_EDITOR_REGEX = '/(?:,\s*|\s+)(?P<editor>(?:[A-ZÁÉÍÓÚ][\.\-])+[\s\p{L}\.\-\&\,]+?)\s*,\s*(?:Eds?|Coords?|Comps?)\b\.?,?\s*/iu';
 
     /**
      * Conference proceedings secondary collection/session subtitle: ", in Slot Ring Antennas II, vol. 3"
@@ -63,7 +63,7 @@ class IeeeTitlePatterns {
     /**
      * Editor in book chapter: "in Title, Name Surname, Ed." or multiple editors
      */
-    public const CHAPTER_EDITOR_REGEX = '/(?:in|en)\s+(?P<source>.+?),\s*(?P<editor>[A-ZÁÉÍÓÚ]\.[\s\p{L}\.\-\&\,]+?)\s*,\s*(?:Eds?|Coords?|Comps?)\.?,?\s*/iu';
+    public const CHAPTER_EDITOR_REGEX = '/(?:in|en)\s+(?P<source>.+?),\s*(?P<editor>[A-ZÁÉÍÓÚ]\.[\s\p{L}\.\-\&\,]+?)\s*,\s*(?:Eds?|Coords?|Comps?)\b\.?,?\s*/iu';
 
     /**
      * Translator in books: "trans. James Grieve", "trad. Juan Pérez", etc.
