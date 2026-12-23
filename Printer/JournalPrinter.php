@@ -53,21 +53,19 @@ class JournalPrinter extends TitlePrinter{
         $articleTitleElement = $this->createElement('article-title',$this->getTitle());
         $elements[] = $articleTitleElement;
 
-        //<volume> tag creation
-        $volumeElement = $this->createElement('volume',$this->getVolume());
-        $elements[] = $volumeElement;
-
-        //<issue> tag creation
-        $editionElement = $this->createElement('issue',$this->getEdition());
-        $elements[] = $editionElement;
-
-        //<fpage> tag creation
-        $fpageElement = $this->createElement('fpage',$this->getFPages());
-        $elements[] = $fpageElement;
-
-        //<lpage> tag creation
-        $lpageElement = $this->createElement('lpage',$this->getLPages());
-        $elements[] = $lpageElement;
+        // In "Revista, 14(2), 45-61" the number before the parentheses (captured as "nedicio") is the
+        // volume and the one in parentheses (captured as "volumen") is the issue
+        $parts = [
+            'volume' => $this->getEdition(),
+            'issue' => $this->getVolume(),
+            'fpage' => $this->getFPages(),
+            'lpage' => $this->getLPages(),
+        ];
+        foreach ($parts as $name => $value) {
+            if (trim((string) $value) !== '') {
+                $elements[] = $this->createElement($name, $value);
+            }
+        }
 
         return $elements;
     }
