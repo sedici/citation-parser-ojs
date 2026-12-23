@@ -76,9 +76,9 @@ foreach ($refNodes as $idx => $refNode) {
 
     // Obtener metadatos del objeto JATSReference
     $jatsObj = $jatsList[$idx] ?? null;
-    $sourceType = $jatsObj ? $jatsObj->getOpenAlexSourceType() : null;
-    $enricherClass = $jatsObj ? $jatsObj->getEnricherUsed() : null;
-    $isFallback = $jatsObj ? $jatsObj->isFallbackEnricher() : false;
+    $sourceType = ($jatsObj && method_exists($jatsObj, 'getOpenAlexSourceType')) ? $jatsObj->getOpenAlexSourceType() : null;
+    $enricherClass = ($jatsObj && method_exists($jatsObj, 'getEnricherUsed')) ? $jatsObj->getEnricherUsed() : null;
+    $isFallback = ($jatsObj && method_exists($jatsObj, 'isFallbackEnricher')) ? $jatsObj->isFallbackEnricher() : false;
 
     $enricherLabel = $enricherClass;
     if ($enricherClass && $isFallback) {

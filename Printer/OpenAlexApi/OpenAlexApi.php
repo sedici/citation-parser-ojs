@@ -15,6 +15,16 @@ class OpenAlexAPI {
     public const CHUNK_SIZE = 25;
 
     /**
+     * Interruptor global para habilitar/deshabilitar llamadas de red en pruebas o modo offline.
+     */
+    public static bool $enableNetwork = true;
+
+    /**
+     * Caché en memoria para búsquedas repetidas de instituciones.
+     */
+    private static array $institutionCache = [];
+
+    /**
      * Timeout de conexión cURL en segundos.
      */
     private int $connectTimeout = 5;
@@ -31,6 +41,10 @@ class OpenAlexAPI {
      * @return string|null Respuesta en texto o null en caso de error.
      */
     protected function httpGet(string $url): ?string {
+        if (!self::$enableNetwork) {
+            return null;
+        }
+
         $ch = curl_init();
         curl_setopt_array($ch, [
             CURLOPT_URL => $url,
@@ -38,7 +52,7 @@ class OpenAlexAPI {
             CURLOPT_FOLLOWLOCATION => true,
             CURLOPT_CONNECTTIMEOUT => $this->connectTimeout,
             CURLOPT_TIMEOUT => $this->timeout,
-            CURLOPT_USERAGENT => 'docxConverter/1.0',
+            CURLOPT_USERAGENT => 'docxConverter/1.0 (mailto:sedici@unlp.edu.ar)',
             CURLOPT_HTTPHEADER => [
                 'Accept: application/json',
             ],
@@ -56,6 +70,26 @@ class OpenAlexAPI {
         $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
         curl_close($ch);
 
+        if ($httpCode === 429) {
+            usleep(1500000); // 1.5s backoff
+            $chRetry = curl_init();
+            curl_setopt_array($chRetry, [
+                CURLOPT_URL => $url,
+                CURLOPT_RETURNTRANSFER => true,
+                CURLOPT_FOLLOWLOCATION => true,
+                CURLOPT_CONNECTTIMEOUT => $this->connectTimeout,
+                CURLOPT_TIMEOUT => $this->timeout,
+                CURLOPT_USERAGENT => 'docxConverter/1.0 (mailto:sedici@unlp.edu.ar)',
+                CURLOPT_HTTPHEADER => [
+                    'Accept: application/json',
+                ],
+                CURLOPT_SSL_VERIFYPEER => true,
+            ]);
+            $response = curl_exec($chRetry);
+            $httpCode = curl_getinfo($chRetry, CURLINFO_HTTP_CODE);
+            curl_close($chRetry);
+        }
+
         if ($httpCode >= 400) {
             error_log("OpenAlexAPI HTTP Error: {$httpCode} (URL: {$url})");
             return null;
@@ -71,25 +105,43 @@ class OpenAlexAPI {
      * @return array Datos de la primera institución coincidente o array con error.
      */
     public function searchInstitution(string $query): array {
+        $key = strtolower(trim($query));
+        if (isset(self::$institutionCache[$key])) {
+            return self::$institutionCache[$key];
+        }
+
         $url = $this->institutionsUrl . urlencode($query);
         $response = $this->httpGet($url);
 
         if ($response === null || $response === false) {
-            return ["error" => "No se pudo conectar a la API"];
+            $err = ["error" => "No se pudo conectar a la API"];
+            self::$institutionCache[$key] = $err;
+            return $err;
         }
 
         $data = json_decode($response, true);
 
         if (isset($data['meta']['count']) && $data['meta']['count'] > 0 && isset($data['results'][0])) {
-            return [
+            $inst = [
                 "id" => $data['results'][0]['id'] ?? null,
                 "ror" => $data['results'][0]['ror'] ?? null,
                 "display_name" => $data['results'][0]['display_name'] ?? null,
                 "type" => $data['results'][0]['type'] ?? null
             ];
+            self::$institutionCache[$key] = $inst;
+            return $inst;
         }
 
-        return ["error" => "No se encontraron instituciones con el término de búsqueda proporcionado"];
+        $notFound = ["error" => "No se encontraron instituciones con el término de búsqueda proporcionado"];
+        self::$institutionCache[$key] = $notFound;
+        return $notFound;
+    }
+
+    /**
+     * Alias de searchInstitution por compatibilidad con llamadas en plural.
+     */
+    public function searchInstitutions(string $query): array {
+        return $this->searchInstitution($query);
     }
 
     /**
@@ -102,7 +154,7 @@ class OpenAlexAPI {
      * @return string JSON unificado con la estructura {"meta": {"count": N}, "results": [...]}.
      * @throws InvalidArgumentException Si la lista de DOIs está vacía.
      */
-    public function searchWorksListWithDoi(array $dois, int $chunkSize = self::CHUNK_SIZE): string {
+    public function searchWorksListWithDoi(array $dois, int $chunkSize = self::CHUNK_SIZE): ?string {
         if (empty($dois)) {
             throw new InvalidArgumentException("La lista de DOIs no puede estar vacía.");
         }
@@ -116,6 +168,7 @@ class OpenAlexAPI {
         // Particionar en bloques de hasta $chunkSize
         $chunks = array_chunk($cleanDois, $chunkSize);
         $allResults = [];
+        $hadError = false;
 
         foreach ($chunks as $chunk) {
             $doiList = implode('|', $chunk);
@@ -127,7 +180,13 @@ class OpenAlexAPI {
                 if (isset($data['results']) && is_array($data['results'])) {
                     $allResults = array_merge($allResults, $data['results']);
                 }
+            } else {
+                $hadError = true;
             }
+        }
+
+        if ($hadError && empty($allResults)) {
+            return null;
         }
 
         return json_encode([

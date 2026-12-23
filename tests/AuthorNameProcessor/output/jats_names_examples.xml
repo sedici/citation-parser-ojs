@@ -18,6 +18,12 @@
       <given-names>Ana María</given-names>
     </name>
   </example>
+  <example label="Match with diacritics (García vs Garcia)">
+    <name>
+      <surname>García</surname>
+      <given-names>Jose</given-names>
+    </name>
+  </example>
   <example label="Apellido compuesto (De la Fuente)">
     <name>
       <surname>De la Fuente</surname>
@@ -64,6 +70,36 @@
     <name>
       <surname>Smith-Jones</surname>
       <given-names>Alice Bob Jorgensen</given-names>
+    </name>
+  </example>
+  <example label="IEEE DOI: Meza-Martínez (guion vs espacio)">
+    <name>
+      <surname>Meza-Martínez</surname>
+      <given-names>Jorge Iván</given-names>
+    </name>
+  </example>
+  <example label="IEEE DOI: Márquez-Narvaez (acento dispar y guion)">
+    <name>
+      <surname>Márquez-Narvaez</surname>
+      <given-names>Carolina</given-names>
+    </name>
+  </example>
+  <example label="IEEE DOI: Prado-Brand con M. d. P. (partícula en iniciales y guion)">
+    <name>
+      <surname>Prado-Brand</surname>
+      <given-names>María del Pilar</given-names>
+    </name>
+  </example>
+  <example label="IEEE DOI: Cano-Restrepo vs Wbeimar Cano (doble apellido a simple)">
+    <name>
+      <surname>Cano-Restrepo</surname>
+      <given-names>Wbeimar</given-names>
+    </name>
+  </example>
+  <example label="IEEE DOI: Jiménez-García (guion vs espacio)">
+    <name>
+      <surname>Jiménez-García</surname>
+      <given-names>Francy Nelly</given-names>
     </name>
   </example>
 </examples>
